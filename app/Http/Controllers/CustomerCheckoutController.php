@@ -20,7 +20,7 @@ class CustomerCheckoutController extends Controller
     {
         $sessionId = $request->session()->getId();
 
-        return Cart::with('items.product')
+        return Cart::with('items.product.images')
             ->whereNull('user_id')        // khusus guest/customer
             ->where('session_id', $sessionId)
             ->where('status', 'aktif')
@@ -40,8 +40,9 @@ class CustomerCheckoutController extends Controller
         }
 
         return view('customer.checkout', [
-            'cart'  => $cart,
-            'items' => $cart->items,
+            'cart'          => $cart,
+            'items'         => $cart->items,
+            'qrisImageUrl'  => $this->resolveQrisImageUrl(),
         ]);
     }
 
@@ -80,61 +81,72 @@ class CustomerCheckoutController extends Controller
 
         $transaksi = null;
 
-        DB::transaction(function () use ($cart, $kasir, $data, $total, $kodeTransaksi, &$transaksi, $request) {
-            // simpan ke tabel transactions (sesuai migration)
-            $transaksi = Transaction::create([
-                'kode_transaksi'    => $kodeTransaksi,
-                'kasir_id'          => $kasir->id,
-                'customer_nama'     => $data['customer_nama'],
-                'customer_no_hp'    => $data['customer_no_hp'],
-                'total'             => $total,
-                'metode_pembayaran' => $data['metode_pembayaran'], // cash / qris
-                'status'            => 'selesai',
-            ]);
-
-            // simpan item ke transaction_items + update stok products
-            foreach ($cart->items as $item) {
-                TransactionItem::create([
-                    'transaction_id' => $transaksi->id,
-                    'product_id'     => $item->product_id,
-                    'qty'            => $item->qty,
-                    'harga'          => $item->harga,
-                    'subtotal'       => $item->subtotal,
+        try {
+            DB::transaction(function () use ($cart, $kasir, $data, $total, $kodeTransaksi, &$transaksi, $request) {
+                // simpan ke tabel transactions (sesuai migration)
+                $transaksi = Transaction::create([
+                    'kode_transaksi'    => $kodeTransaksi,
+                    'kasir_id'          => $kasir->id,
+                    'customer_nama'     => $data['customer_nama'],
+                    'customer_no_hp'    => $data['customer_no_hp'],
+                    'total'             => $total,
+                    'metode_pembayaran' => $data['metode_pembayaran'], // cash / qris
+                    'payment_status'    => 'unpaid',
+                    'order_status'      => 'pending',
                 ]);
 
-                $product = Product::lockForUpdate()->find($item->product_id);
-                if ($product) {
-                    $stokBaru = $product->stok - $item->qty;
-                    if ($stokBaru < 0) {
-                        abort(422, 'Stok produk ' . $product->nama . ' tidak mencukupi.');
-                    }
-
-                    $product->update([
-                        'stok' => $stokBaru,
+                // simpan item ke transaction_items + update stok products
+                foreach ($cart->items as $item) {
+                    TransactionItem::create([
+                        'transaction_id' => $transaksi->id,
+                        'product_id'     => $item->product_id,
+                        'qty'            => $item->qty,
+                        'harga'          => $item->harga,
+                        'subtotal'       => $item->subtotal,
                     ]);
+
+                    $product = Product::lockForUpdate()->find($item->product_id);
+                    if ($product) {
+                        $stokBaru = $product->stok - $item->qty;
+                        if ($stokBaru < 0) {
+                            throw new \Exception('Stok produk ' . $product->nama . ' tidak mencukupi.');
+                        }
+
+                        $product->update([
+                            'stok' => $stokBaru,
+                        ]);
+                    }
                 }
-            }
 
-            // tutup cart
-            $cart->update([
-                'status' => 'checkout',
-            ]);
+                // tutup cart
+                $cart->update([
+                    'status' => 'checkout',
+                ]);
 
-            // hapus item di cart
-            $cart->items()->delete();
+                // hapus item di cart
+                $cart->items()->delete();
 
-            // catat activity log pakai user kasir default
-            ActivityLog::create([
-                'user_id'    => $kasir->id,
-                'aksi'       => 'customer_checkout',
-                'deskripsi'  => 'Customer melakukan transaksi online ' . $transaksi->kode_transaksi,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-        });
+                // catat activity log pakai user kasir default
+                ActivityLog::create([
+                    'user_id'    => $kasir->id,
+                    'aksi'       => 'customer_checkout',
+                    'deskripsi'  => 'Customer melakukan transaksi online ' . $transaksi->kode_transaksi,
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                ]);
+            });
+        } catch (\Exception $e) {
+            return redirect()->route('customer.cart.index')
+                ->with('error', $e->getMessage());
+        }
+
+        if ($transaksi->metode_pembayaran === 'qris') {
+            return redirect()->route('customer.checkout.qris', $transaksi->id)
+                ->with('success', 'Pesanan kamu sudah tercatat. Silakan lakukan pembayaran melalui QR berikut.');
+        }
 
         return redirect()->route('customer.checkout.success', $transaksi->id)
-            ->with('success', 'Pesanan kamu sudah tercatat.');
+            ->with('success', 'Pesanan kamu sudah tercatat. Silakan bayar di kasir.');
     }
 
     /**
@@ -144,9 +156,62 @@ class CustomerCheckoutController extends Controller
     {
         $transaksi = Transaction::with(['items.product', 'kasir'])->findOrFail($id);
 
+        if ($transaksi->order_status === 'selesai') {
+            return view('customer.checkout-complete', [
+                'transaksi' => $transaksi,
+            ]);
+        }
+
+        if ($transaksi->metode_pembayaran === 'qris') {
+            return redirect()->route('customer.checkout.qris', $transaksi->id)
+                ->with('info', 'Silakan lakukan pembayaran melalui QRIS.');
+        }
+
         return view('customer.checkout-success', [
             'transaksi' => $transaksi,
         ]);
+    }
+
+    public function showQris($id)
+    {
+        $transaksi = Transaction::with(['items.product', 'kasir'])->findOrFail($id);
+
+        if ($transaksi->order_status === 'selesai') {
+            return view('customer.checkout-complete', [
+                'transaksi' => $transaksi,
+            ]);
+        }
+
+        if ($transaksi->metode_pembayaran !== 'qris') {
+            return redirect()->route('customer.checkout.success', $transaksi->id);
+        }
+
+        return view('customer.checkout-qris', [
+            'transaksi'     => $transaksi,
+            'qrisImageUrl'  => $this->resolveQrisImageUrl(),
+        ]);
+    }
+
+    public function confirmQrisPayment(Request $request, Transaction $transaksi)
+    {
+        if ($transaksi->metode_pembayaran !== 'qris') {
+            abort(404);
+        }
+
+        if ($transaksi->order_status === 'selesai') {
+            return view('customer.checkout-complete', [
+                'transaksi' => $transaksi,
+            ]);
+        }
+
+        if ($transaksi->order_status === 'pending') {
+            $transaksi->update([
+                'order_status' => 'menunggu_verifikasi',
+            ]);
+        }
+
+        return redirect()->route('customer.checkout.qris', $transaksi->id)
+            ->with('success', 'Status pesanan berubah menjadi menunggu verifikasi. Silakan tunjukkan bukti ke kasir.');
     }
 
     /**
@@ -163,5 +228,20 @@ class CustomerCheckoutController extends Controller
         $nextNumber = $last ? ($last->id + 1) : 1;
 
         return $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Dapatkan URL gambar QRIS dari konfigurasi / fallback placeholder.
+     */
+    protected function resolveQrisImageUrl(): string
+    {
+        $relativePath = config('app.qris_image_path', 'assets/qris.png');
+        $absolutePath = public_path($relativePath);
+
+        if ($relativePath && file_exists($absolutePath)) {
+            return asset($relativePath);
+        }
+
+        return 'https://placehold.co/320x320/F97316/FFFFFF?text=Scan+QRIS';
     }
 }

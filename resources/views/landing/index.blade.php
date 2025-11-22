@@ -4,39 +4,44 @@
 
 @section('content')
 
-    {{-- HERO SECTION – PARALLAX + SLIDESHOW FOTO --}}
+    {{-- HERO SECTION --}}
     <section id="home"
-             class="relative overflow-hidden pt-24 pb-20 lg:pt-28 lg:pb-24 bg-latte-100 border-b border-latte-200/70">
-        <div class="absolute inset-0 pointer-events-none">
-            <div class="absolute -top-32 left-1/3 h-72 w-72 rounded-full bg-primary-soft/40 blur-[180px]"></div>
-            <div class="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-yellowbrand-soft/60 blur-[120px]"></div>
-        </div>
+        class="relative overflow-hidden pt-24 pb-16 lg:pt-28 lg:pb-20 border-b border-slate-100"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
 
         @php
             $heroSlides = collect($galleries ?? [])
                 ->take(3)
                 ->map(function ($item) {
                     return [
-                        'image'   => $item->gambar,
-                        'title'   => $item->judul,
+                        'image' => $item->gambar,
+                        'title' => $item->judul,
                         'caption' => $item->deskripsi_singkat ?? 'Suasana kantin modern yang bersih.',
                     ];
                 });
 
             $fallbackSlides = collect([
                 [
-                    'image'   => asset('assets/Section-Hero.jpeg'),
-                    'title'   => 'Pengambilan tertib',
+                    'image' => asset('assets/Section-Hero.jpeg'),
+                    'title' => 'Pengambilan tertib',
                     'caption' => 'Siswa tinggal ambil sesuai nomor tanpa perlu antre.',
                 ],
                 [
-                    'image'   => 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=900&q=80',
-                    'title'   => 'Menu sehat harian',
+                    'image' =>
+                        'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=900&q=80',
+                    'title' => 'Menu sehat harian',
                     'caption' => 'Chef kantin menyiapkan menu bergizi dan higienis.',
                 ],
                 [
-                    'image'   => 'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=900&q=80',
-                    'title'   => 'Pembayaran cashless',
+                    'image' =>
+                        'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=900&q=80',
+                    'title' => 'Pembayaran cashless',
                     'caption' => 'QRIS dan saldo siswa siap dipakai di setiap loket.',
                 ],
             ]);
@@ -46,21 +51,24 @@
             }
         @endphp
 
-        <div class="mx-auto max-w-6xl px-6 relative z-10">
-            <div class="grid gap-12 lg:grid-cols-2 items-center">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 relative z-10">
+            <div class="grid gap-10 lg:gap-12 lg:grid-cols-2 items-center">
 
                 {{-- Hero Text --}}
                 <div data-aos="fade-right" class="space-y-7">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 shadow-sm border border-latte-200 text-[11px] font-semibold tracking-[0.18em] text-cocoa-500 uppercase">
-                        Fresh • Hygienic • On Time
+                    <span
+                        class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-sm border border-slate-200 text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                        <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                        <span>Kantin sehat • SMKN 64 Jakarta</span>
                     </span>
 
                     <div class="space-y-4">
-                        <p class="text-sm font-semibold tracking-[0.3em] uppercase text-primary">Kantin donaTea</p>
-                        <h1 class="font-display text-[2.85rem] leading-tight font-bold text-cocoa-600">
-                            Freshly served, just for sekolahmu.
+                        <p class="text-xs font-semibold tracking-[0.3em] uppercase text-pink-500">Kantin donaTea</p>
+                        <h1
+                            class="font-semibold text-[2.2rem] sm:text-[2.6rem] lg:text-[3rem] leading-tight text-slate-900">
+                            Disajikan segar, khusus untuk sekolah.
                         </h1>
-                        <p class="text-base md:text-lg text-cocoa-400 max-w-xl">
+                        <p class="text-sm md:text-base text-slate-600 max-w-xl">
                             Pilih menu favorit dari kelas, bayar cashless, dan ambil saat status pesanan sudah siap.
                             Waktu istirahat jadi tenang, antrean lebih tertata.
                         </p>
@@ -69,55 +77,83 @@
                     {{-- Quick Actions --}}
                     <div class="flex flex-col sm:flex-row gap-3">
                         <a href="{{ route('produk.list') }}"
-                           class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-soft hover:bg-primary-dark transition-all duration-300">
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-pink-500 px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-pink-600 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
                             <i class="fa-solid fa-bowl-food text-sm"></i>
-                            Order Sekarang
+                            <span>Order Sekarang</span>
                         </a>
                         <a href="#langkah"
-                           class="inline-flex items-center justify-center gap-2 rounded-full border border-cocoa-300/60 bg-white px-6 py-3 text-sm font-semibold text-cocoa-500 hover:text-primary hover:border-primary transition-all duration-300">
+                            class="inline-flex items-center justify-center gap-2 rounded-full border bg-sky-400 text-white px-6 py-3 text-sm font-semibold hover:bg-sky-500 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
                             <i class="fa-solid fa-mobile-screen-button text-sm"></i>
-                            Cara Kerja Kami
+                            <span>Cara Kerja Kami</span>
                         </a>
+
                     </div>
 
                     {{-- Mini Stats --}}
-                    <div class="grid grid-cols-3 gap-4 pt-4 max-w-md text-sm">
-                        <div class="rounded-2xl bg-white px-4 py-3 shadow-soft border border-white flex flex-col gap-1">
-                            <span class="font-semibold text-cocoa-600">
-                                {{ ($stats['total_products'] ?? 0) }} Menu
+                    <div class="grid grid-cols-3 gap-3 pt-4 max-w-md text-sm">
+                        {{-- Total Menu --}}
+                        <div class="rounded-2xl bg-pink-50 px-4 py-3 shadow-sm border border-pink-100 flex flex-col gap-1">
+                            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-pink-500">
+                                Total Menu
                             </span>
-                            <span class="text-[11px] text-cocoa-400">Varian sehat tiap minggu</span>
+                            <span class="text-lg font-semibold text-pink-700">
+                                {{ $stats['total_products'] ?? 0 }}+
+                            </span>
+                            <span class="text-[11px] text-pink-700/70">
+                                Varian sehat tiap minggu
+                            </span>
                         </div>
-                        <div class="rounded-2xl bg-white px-4 py-3 shadow-soft border border-white flex flex-col gap-1">
-                            <span class="font-semibold text-cocoa-600">100% Halal</span>
-                            <span class="text-[11px] text-cocoa-400">Diawasi kantin sekolah</span>
+
+                        {{-- Halal --}}
+                        <div class="rounded-2xl bg-sky-50 px-4 py-3 shadow-sm border border-sky-100 flex flex-col gap-1">
+                            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-500">
+                                Keamanan
+                            </span>
+                            <span class="text-lg font-semibold text-sky-700">
+                                100% Halal
+                            </span>
+                            <span class="text-[11px] text-sky-700/70">
+                                Diawasi kantin sekolah
+                            </span>
                         </div>
-                        <div class="rounded-2xl bg-white px-4 py-3 shadow-soft border border-white flex flex-col gap-1">
-                            <span class="font-semibold text-cocoa-600">Cashless</span>
-                            <span class="text-[11px] text-cocoa-400">QRIS & saldo siswa</span>
+
+                        {{-- Cashless --}}
+                        <div
+                            class="rounded-2xl bg-indigo-50 px-4 py-3 shadow-sm border border-indigo-100 flex flex-col gap-1">
+                            <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-500">
+                                Pembayaran
+                            </span>
+                            <span class="text-lg font-semibold text-indigo-700">
+                                Cashless
+                            </span>
+                            <span class="text-[11px] text-indigo-700/70">
+                                QRIS & Cash
+                            </span>
                         </div>
                     </div>
+
                 </div>
 
                 {{-- Hero Slideshow (3 Foto) --}}
                 <div data-aos="fade-left">
-                    <div class="relative hero-slideshow-wrapper" data-hero-slider>
-                        <div class="rounded-[32px] bg-white border border-latte-200 shadow-[0_35px_90px_rgba(74,55,40,0.13)] p-5">
-                            <div class="relative aspect-[4/3] overflow-hidden rounded-3xl bg-latte-200/60">
-                                @foreach($heroSlides as $index => $slide)
+                    <div class="relative" data-hero-slider>
+                        <div class="rounded-3xl bg-white border border-slate-100 shadow-xl p-4 sm:p-5">
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+                                @foreach ($heroSlides as $index => $slide)
                                     <div class="hero-slide absolute inset-0 flex flex-col {{ $index === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none' }}"
-                                         data-index="{{ $index }}">
-                                        <img src="{{ $slide['image'] }}"
-                                             alt="{{ $slide['title'] }}"
-                                             class="h-full w-full object-cover rounded-3xl">
-                                        <div class="absolute inset-x-6 bottom-6 rounded-2xl bg-white/90 px-5 py-4 shadow-soft text-cocoa-500">
-                                            <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary">
+                                        data-index="{{ $index }}">
+                                        <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] }}"
+                                            class="h-full w-full object-cover rounded-2xl">
+                                        <div
+                                            class="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 px-4 py-3 shadow-md text-slate-600">
+                                            <p
+                                                class="text-[10px] font-semibold uppercase tracking-[0.22em] text-pink-500 mb-1">
                                                 {{ sprintf('Slide %02d', $index + 1) }}
                                             </p>
-                                            <p class="font-display text-lg font-semibold text-cocoa-600">
+                                            <p class="text-sm font-semibold text-slate-900">
                                                 {{ $slide['title'] }}
                                             </p>
-                                            <p class="text-xs text-cocoa-400">
+                                            <p class="text-[11px] text-slate-500">
                                                 {{ $slide['caption'] }}
                                             </p>
                                         </div>
@@ -125,19 +161,22 @@
                                 @endforeach
                             </div>
 
-                            <div class="mt-5 flex items-center justify-between gap-4">
+                            <div class="mt-4 flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-2 w-32">
-                                    @foreach($heroSlides as $index => $slide)
-                                        <span class="hero-indicator-bar h-1.5 flex-1 rounded-full bg-latte-200 overflow-hidden">
-                                            <span class="block h-full bg-primary hero-indicator-fill origin-left {{ $index === 0 ? 'scale-x-100' : 'scale-x-0' }}"></span>
+                                    @foreach ($heroSlides as $index => $slide)
+                                        <span
+                                            class="hero-indicator-bar h-1.5 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                                            <span
+                                                class="block h-full bg-pink-500 hero-indicator-fill origin-left {{ $index === 0 ? 'scale-x-100' : 'scale-x-0' }}"></span>
                                         </span>
                                     @endforeach
                                 </div>
-                                <p class="text-xs font-medium text-cocoa-400 uppercase tracking-[0.45em]">Cantik & Higienis</p>
+                                <p
+                                    class="text-[11px] font-medium text-slate-400 uppercase tracking-[0.3em] hidden sm:block">
+                                    Kantin DonaTea
+                                </p>
                             </div>
                         </div>
-
-                        
                     </div>
                 </div>
 
@@ -145,77 +184,106 @@
         </div>
     </section>
 
-    {{-- SECTION: TENTANG KAMI + STATISTIK (PARALLAX FEEL) --}}
-    <section class="relative py-16 md:py-20 bg-slate-50 overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-px bg-slate-100/60"></div>
-        <div class="absolute -top-12 right-10 h-48 w-48 rounded-full bg-primary/10 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 h-64 w-64 rounded-full bg-emerald-200/30 blur-[130px]"></div>
-
-        <div class="mx-auto max-w-7xl px-6 grid gap-10 lg:grid-cols-2 items-center relative z-10">
+    {{-- SECTION: TENTANG KAMI --}}
+    <section class="relative py-16 md:py-20 overflow-hidden"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-2 items-center">
             <div data-aos="fade-right">
-                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary mb-2">
+                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500 mb-2">
                     Tentang donaTea
                 </p>
-                <h2 class="text-2xl md:text-3xl font-display font-bold text-slate-900 mb-4">
+                <h2 class="text-2xl md:text-3xl font-semibold text-slate-900 mb-4">
                     Istirahat lebih tenang, antrean berkurang, gizi tetap terkontrol.
                 </h2>
-                <p class="text-sm md:text-base text-slate-600 mb-4">
+                <p class="text-sm md:text-base text-slate-600 mb-3">
                     Kantin donaTea dirancang untuk mendukung aktivitas belajar di sekolah.
                     Sistem pemesanan online membantu siswa dan guru mengatur waktu istirahat dengan lebih baik,
                     tanpa khawatir kehabisan makanan.
                 </p>
                 <p class="text-sm md:text-base text-slate-600">
                     Setiap menu diseleksi agar ramah kantong siswa, tetap mengutamakan kebersihan, dan disajikan
-                    dengan proses yang terdata rapi melalui aplikasi.
+                    dengan proses yang terdata rapi melalui website.
                 </p>
             </div>
 
             <div data-aos="fade-left" class="grid grid-cols-2 gap-4">
-                <div class="group rounded-2xl bg-white/90 backdrop-blur border border-white/60 px-5 py-4 shadow-[0_12px_35px_rgba(15,23,42,0.08)]">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Transaksi per minggu</span><br>
-                    <span class="mt-2 text-2xl font-bold text-slate-900">
+                {{-- Transaksi per minggu --}}
+                <div class="rounded-2xl bg-sky-50 border border-sky-100 px-5 py-4 shadow-md">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-600">
+                        Transaksi per minggu
+                    </span><br>
+                    <span class="mt-2 text-2xl font-bold text-sky-800">
                         {{ number_format($stats['transactions_week'] ?? 0) }}
                     </span>
-                    <span class="mt-1 text-[11px] text-slate-500">Tanpa antre panjang.</span>
+                    <span class="mt-1 text-[11px] text-sky-700/70">
+                        Tanpa antre panjang.
+                    </span>
                 </div>
-                <div class="group rounded-2xl bg-greenbrand-soft/50 border border-greenbrand-soft/60 px-5 py-4 shadow-[0_12px_30px_rgba(16,185,129,0.12)]">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600">Menu sehat tersedia</span><br>
-                    <span class="mt-2 text-2xl font-bold text-slate-900">
+
+                {{-- Menu sehat tersedia --}}
+                <div class="rounded-2xl bg-emerald-50 border border-emerald-100 px-5 py-4 shadow-md">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600">
+                        Menu sehat tersedia
+                    </span><br>
+                    <span class="mt-2 text-2xl font-bold text-emerald-800">
                         {{ $stats['total_products'] ?? 0 }}+
                     </span>
-                    <span class="mt-1 text-[11px] text-slate-500">Minuman dan Makanan.</span>
+                    <span class="mt-1 text-[11px] text-emerald-700/70">
+                        Minuman dan makanan.
+                    </span>
                 </div>
-                <div class="group rounded-2xl bg-white/90 border border-slate-100 px-5 py-4 shadow-[0_12px_30px_rgba(8,47,73,0.08)]">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Waktu ambil rata-rata</span><br>
-                    <span class="mt-2 text-2xl font-bold text-slate-900">&lt; 3 mnt</span>
-                    <span class="mt-1 text-[11px] text-slate-500">Berbasis nomor pesanan.</span>
+
+                {{-- Waktu ambil rata-rata --}}
+                <div class="rounded-2xl bg-indigo-50 border border-indigo-100 px-5 py-4 shadow-md">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-600">
+                        Waktu ambil rata-rata
+                    </span><br>
+                    <span class="mt-2 text-2xl font-bold text-indigo-800">
+                        &lt; 3 mnt
+                    </span>
+                    <span class="mt-1 text-[11px] text-indigo-700/70">
+                        Berbasis nomor pesanan.
+                    </span>
                 </div>
-                <div class="group rounded-2xl bg-primary-soft/40 border border-primary-soft/60 px-5 py-4 shadow-[0_12px_30px_rgba(79,70,229,0.12)]">
-                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Kepuasan siswa</span><br>
+
+                {{-- Kepuasan siswa --}}
+                <div class="rounded-2xl bg-pink-50 border border-pink-100 px-5 py-4 shadow-md">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-pink-500">
+                        Kepuasan siswa
+                    </span><br>
                     <span class="mt-2 text-2xl font-bold text-emerald-600">
                         {{ number_format($stats['avg_rating'] ?? 0, 1) }}
                     </span>
-                    <span class="mt-1 text-[11px] text-slate-500">
+                    <span class="mt-1 text-[11px] text-pink-700/70">
                         Rating rata-rata dari {{ $stats['total_reviews'] ?? 0 }} ulasan.
                     </span>
                 </div>
             </div>
+
         </div>
     </section>
 
     {{-- SECTION: MENGAPA MEMILIH KAMI --}}
-    <section class="relative py-18 md:py-20 bg-slate-50 overflow-hidden">
-        <div class="absolute inset-x-0 top-8 flex justify-between px-10">
-            <div class="h-24 w-24 rounded-full bg-yellow-200/40 blur-3xl"></div>
-            <div class="h-24 w-24 rounded-full bg-primary/20 blur-3xl"></div>
-        </div>
-
-        <div class="mx-auto max-w-7xl px-6 relative z-10">
+    <section class="relative py-16 md:py-20 overflow-hidden"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="text-center max-w-2xl mx-auto mb-10" data-aos="fade-up">
-                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary">
+                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
                     Mengapa Memilih Kantin donaTea?
                 </p>
-                <h2 class="mt-3 text-2xl md:text-3xl font-display font-bold text-slate-900">
+                <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-slate-900">
                     Nyaman, terkontrol, dan cocok untuk ritme sekolah modern.
                 </h2>
                 <p class="mt-3 text-sm md:text-base text-slate-600">
@@ -223,43 +291,40 @@
                 </p>
             </div>
 
-            <div class="relative mt-2">
-                <div class="hidden md:block absolute left-0 right-0 top-1/2 -translate-y-1/2 px-8 pointer-events-none">
-                    <div class="h-[2px] bg-slate-200"></div>
-                </div>
-                <div class="grid gap-6 md:grid-cols-3 relative z-10">
-                <div data-aos="fade-up" class="group relative rounded-2xl bg-white/90 border border-white/70 p-6 shadow-[0_15px_40px_rgba(15,23,42,0.08)] hover:shadow-[0_25px_45px_rgba(15,23,42,0.12)] transition-all duration-300 hover:-translate-y-1">
-                    <span class="absolute inset-x-6 top-0 h-1 rounded-full bg-primary-soft"></span>
-                    <div class="mt-3 h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+            <div class="grid gap-6 md:grid-cols-3">
+                <div data-aos="fade-up"
+                    class="rounded-2xl bg-white border border-slate-100 p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                    <div class="h-11 w-11 rounded-2xl bg-pink-50 flex items-center justify-center text-pink-500 mb-3">
                         <i class="fa-solid fa-shield-heart text-sm"></i>
                     </div>
                     <h3 class="font-semibold text-slate-900 mb-2 text-base">Lebih Higienis</h3>
                     <p class="text-sm text-slate-600">
-                        Pemesanan tercatat dalam sistem, meminimalkan kerumunan di depan etalase dan kontak langsung dengan uang tunai.
+                        Pemesanan tercatat dalam sistem, meminimalkan kerumunan di depan etalase dan kontak langsung dengan
+                        uang tunai.
                     </p>
                 </div>
 
                 <div data-aos="fade-up" data-aos-delay="100"
-                     class="group relative rounded-2xl bg-white/90 border border-white/70 p-6 shadow-[0_15px_40px_rgba(16,185,129,0.15)] hover:shadow-[0_25px_45px_rgba(16,185,129,0.25)] transition-all duration-300 hover:-translate-y-1">
-                    <span class="absolute inset-x-6 top-0 h-1 rounded-full bg-secondary-soft"></span>
-                    <div class="mt-3 h-12 w-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+                    class="rounded-2xl bg-white border border-slate-100 p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                    <div class="h-11 w-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-3">
                         <i class="fa-solid fa-list-check text-sm"></i>
                     </div>
                     <h3 class="font-semibold text-slate-900 mb-2 text-base">Menu Terencana</h3>
                     <p class="text-sm text-slate-600">
-                        Menu bisa disesuaikan per hari atau per tema (sehat, hemat, spesial ujian) sehingga lebih terarah dan mudah dipantau.
+                        Menu bisa disesuaikan per hari atau per tema (sehat, hemat, spesial ujian) sehingga lebih terarah
+                        dan mudah dipantau.
                     </p>
                 </div>
 
                 <div data-aos="fade-up" data-aos-delay="200"
-                     class="group relative rounded-2xl bg-white/90 border border-white/70 p-6 shadow-[0_15px_40px_rgba(250,204,21,0.25)] hover:shadow-[0_25px_45px_rgba(250,204,21,0.35)] transition-all duration-300 hover:-translate-y-1">
-                    <span class="absolute inset-x-6 top-0 h-1 rounded-full bg-yellowbrand-soft"></span>
-                    <div class="mt-3 h-12 w-12 rounded-2xl bg-yellow-100 flex items-center justify-center text-yellow-600">
+                    class="rounded-2xl bg-white border border-slate-100 p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+                    <div class="h-11 w-11 rounded-2xl bg-yellow-50 flex items-center justify-center text-yellow-600 mb-3">
                         <i class="fa-solid fa-chart-line text-sm"></i>
                     </div>
                     <h3 class="font-semibold text-slate-900 mb-2 text-base">Laporan Rapi</h3>
                     <p class="text-sm text-slate-600">
-                        Setiap transaksi tercatat sehingga memudahkan kantin, sekolah, dan orang tua untuk memantau pengeluaran.
+                        Setiap transaksi tercatat sehingga memudahkan kantin, sekolah, dan orang tua untuk memantau
+                        pengeluaran.
                     </p>
                 </div>
             </div>
@@ -267,25 +332,31 @@
     </section>
 
     {{-- SECTION: MENU FAVORIT --}}
-    <section id="produk" class="relative py-18 md:py-20 bg-latte-50 border-y border-latte-200/70 overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-28 bg-white/70"></div>
-        <div class="absolute -right-16 bottom-6 h-56 w-56 rounded-full bg-yellowbrand-soft/60 blur-[140px]"></div>
-        <div class="mx-auto max-w-7xl px-6 relative z-10">
+    <section id="produk" class="relative py-16 md:py-20 overflow-hidden border-y border-slate-100"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 relative z-10">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                 <div data-aos="fade-right">
-                    <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary">
+                    <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
                         Menu Favorit Siswa
                     </p>
-                    <h2 class="mt-2 text-2xl md:text-3xl font-display font-bold text-slate-900">
+                    <h2 class="mt-2 text-2xl md:text-3xl font-semibold text-slate-900">
                         Pilihan yang paling sering dipesan.
                     </h2>
                     <p class="mt-2 text-sm text-slate-600 max-w-md">
-                        Beberapa menu yang hampir tidak pernah absen di jam istirahat. Cocok untuk lapar tapi tetap ingin sehat.
+                        Beberapa menu yang hampir tidak pernah absen di jam istirahat. Cocok untuk lapar tapi tetap ingin
+                        sehat.
                     </p>
                 </div>
                 <div data-aos="fade-left">
                     <a href="{{ route('produk.list') }}"
-                       class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-primary transition-all duration-300">
+                        class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-pink-500 transition-all duration-200">
                         Lihat semua produk
                         <i class="fa-solid fa-arrow-right-long text-xs"></i>
                     </a>
@@ -295,78 +366,104 @@
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($favoriteProducts ?? [] as $product)
                     <div data-aos="fade-up"
-                         class="group relative bg-white rounded-2xl p-3 shadow-[0_20px_45px_rgba(15,23,42,0.08)] hover:shadow-[0_25px_50px_rgba(15,23,42,0.14)] transition-all duration-300 hover:-translate-y-1 border border-white/70">
-                        <span class="absolute inset-x-6 top-0 h-1 rounded-full bg-primary-soft opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        class="group relative bg-white rounded-2xl p-3 shadow-md hover:shadow-xl transition-all duration-200 hover:-translate-y-1 border border-slate-100">
                         <div class="relative h-52 w-full overflow-hidden rounded-xl bg-slate-50">
                             <img src="{{ optional($product->images->first())->path ?? asset('assets/menu-placeholder.jpg') }}"
-                                 alt="{{ $product->nama }}"
-                                 class="h-full w-full object-cover transition-all duration-500 group-hover:scale-105">
+                                alt="{{ $product->nama }}"
+                                class="h-full w-full object-cover transition-all duration-500 group-hover:scale-105">
+
+                            {{-- Badge stok --}}
                             <div class="absolute top-3 left-3">
-                                @if($product->stok <= 5)
-                                    <span class="px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-semibold uppercase shadow-sm">
-                                        Sisa {{ $product->stok }}
+                                @if ($product->stok <= 5)
+                                    <span
+                                        class="px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-semibold uppercase shadow-sm">
+                                        Tersisa {{ $product->stok }}
                                     </span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full bg-white text-slate-800 text-[10px] font-semibold uppercase shadow-sm">
-                                        Ready
+                                    <span
+                                        class="px-2.5 py-1 rounded-full bg-white text-slate-800 text-[10px] font-semibold uppercase shadow-sm">
+                                        Tersedia
                                     </span>
                                 @endif
                             </div>
 
-                            <div class="absolute inset-x-0 bottom-0 p-3 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                            {{-- Overlay: hanya tombol tambah ke keranjang --}}
+                            <div
+                                class="absolute inset-x-0 bottom-0 p-3 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
                                 <form action="{{ route('customer.cart.add', $product->id) }}" method="POST">
                                     @csrf
                                     <button type="submit"
-                                            class="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-primary transition-all duration-300">
-                                        <i class="fa-solid fa-cart-plus mr-1"></i> Tambah ke Keranjang
+                                        class="w-full rounded-full bg-slate-900 py-2.5 text-xs font-semibold text-white shadow-md
+           hover:bg-pink-500 transition-all duration-200
+           disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed"
+                                        @if ($product->stok < 1) disabled @endif>
+                                        <i class="fa-solid fa-cart-plus mr-1"></i>
+                                        @if ($product->stok < 1)
+                                            Stok Habis
+                                        @else
+                                            Tambah ke Keranjang
+                                        @endif
                                     </button>
                                 </form>
                             </div>
                         </div>
 
+                        {{-- Info + tombol detail di bawah --}}
                         <div class="p-2 pt-3">
                             <div class="flex justify-between items-start gap-2 mb-1.5">
                                 <div>
                                     <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-0.5">
                                         Menu Sehat
                                     </p>
-                                    <h3 class="text-sm font-semibold text-slate-900 line-clamp-1 group-hover:text-primary transition-all duration-300">
+                                    <h3
+                                        class="text-sm font-semibold text-slate-900 line-clamp-1 group-hover:text-pink-500 transition-all duration-200">
                                         <a href="{{ route('produk.show', $product->id) }}">
                                             {{ $product->nama }}
                                         </a>
                                     </h3>
                                 </div>
-                                <p class="text-sm font-bold text-primary whitespace-nowrap">
-                                    {{ number_format($product->harga / 1000, 0) }}k
+                                <p class="text-sm font-bold text-pink-500 whitespace-nowrap">
+                                    Rp {{ number_format($product->harga, 0, ',', '.') }}
                                 </p>
                             </div>
+
                             <div class="flex items-center gap-1 text-[11px] text-slate-500">
                                 <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
-                                @if(($product->reviews_count ?? 0) > 0)
+                                @if (($product->reviews_count ?? 0) > 0)
                                     <span class="font-semibold text-slate-700">
-                                        {{ number_format($product->reviews_avg_rating, 1) }}
+                                        {{ number_format($product->reviews_avg_rating ?? 0, 1) }}
                                     </span>
                                     <span>({{ $product->reviews_count }} ulasan)</span>
                                 @else
                                     <span class="text-[11px] text-slate-500">Belum ada ulasan</span>
                                 @endif
                             </div>
+
+                            {{-- Tombol detail di bawah card --}}
+                            <a href="{{ route('produk.show', $product->id) }}"
+                                class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-pink-500 bg-white py-2 text-xs font-semibold text-pink-500 shadow-sm hover:bg-pink-500 hover:text-white transition-all duration-200">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Lihat Detail</span>
+                            </a>
                         </div>
                     </div>
                 @empty
                     <div class="col-span-full">
-                        <div class="rounded-[28px] bg-white px-8 py-10 text-center border border-latte-200 shadow-soft flex flex-col items-center gap-4">
-                            <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-latte-100 text-primary text-2xl">
+                        <div
+                            class="rounded-2xl bg-slate-50 px-8 py-10 text-center border border-slate-100 shadow-md flex flex-col items-center gap-4">
+                            <span
+                                class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white text-pink-500 text-2xl shadow-md">
                                 <i class="fa-solid fa-box-open"></i>
                             </span>
                             <div class="space-y-2">
-                                <p class="text-base font-semibold text-cocoa-600">Belum ada menu favorit yang ditampilkan.</p>
-                                <p class="text-sm text-cocoa-400 max-w-md mx-auto">
+                                <p class="text-base font-semibold text-slate-900">Belum ada menu favorit yang ditampilkan.
+                                </p>
+                                <p class="text-sm text-slate-500 max-w-md mx-auto">
                                     Tambahkan produk di dashboard admin agar pengunjung bisa melihat highlight menu terbaik.
                                 </p>
                             </div>
                             <a href="#gallery"
-                               class="inline-flex items-center gap-2 rounded-full border border-latte-200 px-5 py-2.5 text-sm font-medium text-cocoa-500 hover:border-primary hover:text-primary transition">
+                                class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-700 hover:border-pink-500 hover:text-pink-500 transition">
                                 Lihat suasana kantin
                                 <i class="fa-solid fa-arrow-right"></i>
                             </a>
@@ -381,95 +478,195 @@
     @php
         $testimonialCards = [
             [
-                'name' => 'Aulia, Kelas XI RPL',
+                'name' => 'Raihan, Kelas XII RPL',
                 'subtitle' => 'Sering pesan bekal sebelum jam pertama.',
-                'quote' => '“Enak banget karena nggak perlu lari ke kantin duluan. Tinggal pesan dari kelas, pas istirahat tinggal ambil sesuai nomor.”',
+                'quote' =>
+                    '“Enak banget karena nggak perlu lari ke kantin duluan. Tinggal pesan dari kelas, pas istirahat tinggal ambil sesuai nomor.”',
                 'delay' => 0,
             ],
             [
-                'name' => 'Bapak Fajar, Guru BK',
+                'name' => 'Bu Nita, Guru Matematika',
                 'subtitle' => 'Memantau pola jajan siswa lebih mudah.',
-                'quote' => '“Dengan sistem kantin digital, kami bisa mengarahkan siswa untuk memilih menu yang lebih sehat tanpa mengganggu kenyamanan mereka.”',
+                'quote' =>
+                    '“Dengan sistem kantin digital, kami bisa mengarahkan siswa untuk memilih menu yang lebih sehat tanpa mengganggu kenyamanan mereka.”',
                 'delay' => 100,
             ],
             [
                 'name' => 'Orang Tua Siswa',
                 'subtitle' => 'Nyaman karena transaksi tercatat rapi.',
-                'quote' => '“Anak tetap bisa jajan, tapi kami tahu uangnya dipakai untuk apa. Sistem seperti ini membantu kami sebagai orang tua merasa lebih tenang.”',
+                'quote' =>
+                    '“Anak tetap bisa jajan, tapi kami tahu uangnya dipakai untuk apa. Sistem seperti ini membantu kami sebagai orang tua merasa lebih tenang.”',
+                'delay' => 200,
+            ],
+            [
+                'name' => 'Juna',
+                'subtitle' => 'Makanan nya Gacor-Gacor',
+                'quote' => '“Enak kali bah Mie Ayam 😋.”',
                 'delay' => 200,
             ],
         ];
     @endphp
 
-    <section id="ulasan" class="relative py-18 md:py-20 bg-slate-50 overflow-hidden">
-        <div class="mx-auto max-w-7xl px-6 relative z-10">
-            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+    <section id="ulasan" class="relative py-16 md:py-20 overflow-hidden"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
+        {{-- bubble aksen tambahan --}}
+        <div class="pointer-events-none absolute -top-10 left-10 h-32 w-32 rounded-full bg-pink-200/40 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 right-6 h-40 w-40 rounded-full bg-sky-200/40 blur-3xl"></div>
+
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)] items-start">
+                {{-- KIRI: judul + deskripsi --}}
                 <div data-aos="fade-right">
-                    <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary">
-                        Ulasan Siswa & Guru
+                    <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
+                        Ulasan Siswa &amp; Guru
                     </p>
-                    <h2 class="mt-2 text-2xl md:text-3xl font-display font-bold text-slate-900">
-                        Mereka yang sudah mencoba Kantin Rainbow.
+                    <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-slate-900">
+                        Mereka yang sudah mencoba Kantin DonaTea.
                     </h2>
-                    <p class="mt-2 text-sm md:text-base text-slate-600 max-w-xl">
-                        Beberapa testimoni asli yang sudah diverifikasi dari pengguna kantin digital. Bantu siswa baru merasa lebih yakin untuk ikut mencoba.
+                    <p class="mt-3 text-sm md:text-base text-slate-600 max-w-xl">
+                        Beberapa testimoni terpilih dari siswa, guru, dan orang tua yang sudah merasakan
+                        kemudahan kantin digital. Bantu yang lain lebih yakin untuk ikut mencoba.
                     </p>
-                </div>
-                <div class="mt-3 md:mt-0 text-sm text-slate-500" data-aos="fade-left">
-                    <div class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm border border-slate-100 text-slate-500">
-                        <i class="fa-solid fa-comment-dots text-xs text-primary"></i>
-                        <span class="font-semibold text-slate-700">Testimoni Pilihan</span>
-                    </div>
-                </div>
-            </div>
 
-            <div class="grid gap-6 md:grid-cols-3">
-                @foreach($testimonialCards as $card)
-                    <div class="group relative rounded-2xl bg-white/95 border border-white/70 p-5 shadow-[0_20px_45px_rgba(15,23,42,0.12)] hover:shadow-[0_25px_55px_rgba(15,23,42,0.18)] transition-all duration-300 hover:-translate-y-1"
-                         data-aos="fade-up"
-                         data-aos-delay="{{ $card['delay'] }}">
-                        <div class="flex items-center justify-between mb-3">
-                            <div>
-                                <p class="text-sm font-semibold text-slate-900">
-                                    {{ $card['name'] }}
-                                </p>
-                                <p class="text-[11px] text-slate-400">
-                                    {{ $card['subtitle'] }}
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-1 text-xs text-yellow-400">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <i class="fa-solid fa-star"></i>
-                                @endfor
-                            </div>
-                        </div>
-                        <p class="text-sm text-slate-600 leading-relaxed">
-                            {{ $card['quote'] }}
-                        </p>
-                        <span class="absolute right-6 top-6 text-yellow-400/40">
-                            <i class="fa-solid fa-quote-right text-xl"></i>
+                    <div
+                        class="mt-6 inline-flex items-center gap-3 rounded-full bg-white/95 px-4 py-2 shadow-soft border border-slate-100/70">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-pink-100 text-pink-500">
+                            <i class="fa-solid fa-comment-dots text-xs"></i>
                         </span>
+                        <div class="leading-tight">
+                            <p class="text-xs font-semibold text-slate-800">Testimoni pilihan</p>
+                            <p class="text-[11px] text-slate-400">Dipilih dari perasaan pelanggan yang sebenarnya.</p>
+                        </div>
                     </div>
-                @endforeach
-            </div>
+                </div>
 
+                {{-- KANAN: panel glass + kolom testimoni auto-scroll --}}
+                <div class="relative" data-aos="fade-left">
+                    {{-- glass panel full kolom --}}
+                    <div
+                        class="absolute inset-0 rounded-3xl bg-white/75 backdrop-blur-md shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+                    </div>
+
+                    <div class="relative h-[360px] md:h-[420px] overflow-hidden">
+
+                        <div class="testimonial-scroller pl-9 pr-3 md:pl-11 md:pr-4 space-y-4">
+                            {{-- duplikat 2x untuk scroll mulus tak berujung --}}
+                            @foreach (range(1, 2) as $loopIndex)
+                                @foreach ($testimonialCards as $card)
+                                    <article
+                                        class="relative rounded-2xl border border-slate-200/70 bg-white/95 px-4 py-4 pr-6 shadow-md flex items-start gap-3">
+                                        {{-- avatar --}}
+                                        <div class="flex-shrink-0 mt-1">
+                                            <div
+                                                class="h-10 w-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-500">
+                                                <i class="fa-solid fa-user text-sm"></i>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex-1">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <div>
+                                                    <p class="text-sm font-semibold text-slate-900">
+                                                        {{ $card['name'] }}
+                                                    </p>
+                                                    <p class="text-[11px] text-slate-400">
+                                                        {{ $card['subtitle'] }}
+                                                    </p>
+                                                </div>
+                                                <div class="flex items-center gap-0.5 text-[10px] text-yellow-400 mt-1">
+                                                    @for ($i = 1; $i <= 5; $i++)
+                                                        <i class="fa-solid fa-star"></i>
+                                                    @endfor
+                                                </div>
+                                            </div>
+
+                                            <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                                                {{ $card['quote'] }}
+                                            </p>
+
+                                            <p class="mt-3 text-[11px] text-pink-500 flex items-center gap-1">
+                                                <i class="fa-solid fa-circle text-[4px]"></i>
+                                                <span>Pengguna Kantin DonaTea</span>
+                                            </p>
+                                        </div>
+
+                                        <span class="absolute right-4 top-4 text-pink-400/20">
+                                            <i class="fa-solid fa-quote-right text-lg"></i>
+                                        </span>
+                                    </article>
+                                @endforeach
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- SECTION: GALERI (SLIDER HORIZONTAL) --}}
-    <section id="gallery" class="relative py-16 md:py-20 bg-white border-t border-latte-200/70 overflow-hidden">
-        {{-- aksen background atas --}}
-        <div class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-latte-100"></div>
+    {{-- CSS Styles --}}
+    <style>
+        @keyframes galleryScroll {
+            0% {
+                transform: translateX(0);
+            }
 
-        <div class="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .gallery-scroller-horizontal {
+            display: inline-flex;
+            animation: galleryScroll 40s linear infinite;
+            will-change: transform;
+        }
+
+        .gallery-scroller-horizontal:hover {
+            animation-play-state: paused;
+        }
+
+        /* Smooth transition untuk text overlay */
+        .gallery-overlay {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gradient overlay untuk readability */
+        .gallery-gradient {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 100%);
+        }
+    </style>
+
+    {{-- Gallery Section --}}
+    <section id="gallery" class="relative py-16 md:py-20 overflow-hidden" style="
+    background-color: #f8fafc;
+    background-attachment: fixed;
+    background-image:
+        radial-gradient(circle at top left, rgba(244, 114, 182, 0.22), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.22), transparent 55%);
+    ">
+        {{-- Accent bubbles --}}
+        <div class="pointer-events-none absolute -top-10 left-8 h-28 w-28 rounded-full bg-pink-200/40 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-16 right-10 h-36 w-36 rounded-full bg-sky-200/40 blur-3xl"></div>
+
+        <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {{-- Header --}}
             <div class="mb-8 md:mb-10 text-center" data-aos="fade-up">
-                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary">
+                <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
                     Suasana Kantin
                 </p>
-                <h2 class="mt-2 text-2xl md:text-3xl font-display font-bold text-slate-900">
-                    Galeri Kantin donaTea
+                <h2 class="mt-2 text-2xl md:text-3xl font-semibold text-slate-900">
+                    Galeri Kantin DonaTea
                 </h2>
                 <p class="mt-3 text-sm md:text-base text-slate-600 max-w-xl mx-auto">
                     Beberapa momen ketika kantin berjalan, dari jam istirahat sampai sesi khusus event sekolah.
@@ -477,60 +674,76 @@
             </div>
 
             @php
-                $hasGallery = isset($galleries) && count($galleries);
+                $galleryItems = collect($galleries ?? [])->take(10);
+                $hasGallery = $galleryItems->isNotEmpty();
             @endphp
 
-            {{-- Kalau ADA foto galeri: tampilkan slider --}}
-            @if($hasGallery)
-                <div class="gallery-swiper relative mt-4 md:mt-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="swiper-wrapper pb-8 md:pb-10">
-                        @foreach($galleries as $item)
-                            <div class="swiper-slide w-[260px] sm:w-[300px] md:w-[320px]">
-                                <div
-                                    class="group relative h-[240px] sm:h-[260px] overflow-hidden rounded-2xl bg-slate-100
-                                        border border-white/70 shadow-[0_15px_35px_rgba(15,23,42,0.15)]
-                                        hover:shadow-[0_25px_45px_rgba(15,23,42,0.20)]
-                                        cursor-pointer transition-all duration-300">
-                                    <img
-                                        src="{{ $item->gambar }}"
-                                        alt="{{ $item->judul }}"
-                                        class="h-full w-full object-cover transition-all duration-500 group-hover:scale-105">
-                                    <div
-                                        class="absolute inset-0 bg-black/40 opacity-0 transition-all duration-300 group-hover:opacity-100">
-                                    </div>
-                                    <div
-                                        class="absolute inset-x-0 bottom-0 p-4 translate-y-3 group-hover:translate-y-0 transition-all duration-300">
-                                        <h3 class="mb-1 text-sm font-semibold text-white">
-                                            {{ $item->judul }}
-                                        </h3>
-                                        <p class="text-[11px] text-slate-100 line-clamp-2">
-                                            {{ $item->deskripsi_singkat }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    {{-- Pagination swiper --}}
-                    <div class="swiper-pagination !bottom-0"></div>
-                </div>
-            @else
-                {{-- Kalau BELUM ada foto: tampilkan empty state yang rapi di tengah --}}
+            @if ($hasGallery)
                 <div class="mt-4 md:mt-6" data-aos="fade-up" data-aos-delay="100">
                     <div
-                        class="mx-auto flex max-w-4xl flex-col items-center gap-4 rounded-[32px] border border-latte-200
-                            bg-latte-50 px-6 py-10 md:px-10 md:py-12 shadow-soft text-center">
+                        class="relative overflow-hidden rounded-3xl bg-white/80 border border-slate-100 shadow-[0_20px_50px_rgba(15,23,42,0.08)] px-1 py-4 md:px-2">
+
+                        {{-- Wrapper untuk infinite scroll --}}
+                        <div class="overflow-hidden">
+                            <div class="gallery-scroller-horizontal">
+                                {{-- Duplikat 2x untuk seamless loop --}}
+                                @foreach (range(1, 2) as $loopIndex)
+                                    @foreach ($galleryItems as $item)
+                                        <div class="flex-shrink-0 w-[240px] sm:w-[270px] md:w-[310px] px-2 md:px-3">
+                                            <div
+                                                class="gallery-item group relative h-[220px] sm:h-[240px] md:h-[260px] overflow-hidden rounded-2xl bg-slate-100 border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300">
+
+                                                {{-- Image --}}
+                                                <img src="{{ $item->gambar }}" alt="{{ $item->judul }}"
+                                                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
+
+                                                {{-- Gradient overlay untuk readability --}}
+                                                <div class="gallery-gradient absolute inset-0 pointer-events-none"></div>
+
+                                                {{-- Text overlay - lebih compact dan tidak terlalu menutupi --}}
+                                                <div class="gallery-overlay absolute inset-x-0 bottom-0 p-3">
+                                                    <div
+                                                        class="rounded-xl bg-black/50 backdrop-blur-md px-3 py-2.5 border border-white/10">
+                                                        <h3 class="text-sm font-semibold text-white line-clamp-1 mb-0.5">
+                                                            {{ $item->judul }}
+                                                        </h3>
+                                                        <p class="text-[11px] text-slate-200/90 line-clamp-1">
+                                                            {{ $item->deskripsi_singkat }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Pause indicator --}}
+                        <div
+                            class="absolute bottom-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-sm text-[10px] font-medium text-white">
+                                <i class="fa-solid fa-pause text-[9px]"></i>
+                                Hover untuk jeda
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <div class="mt-4 md:mt-6" data-aos="fade-up" data-aos-delay="100">
+                    <div
+                        class="mx-auto flex max-w-4xl flex-col items-center gap-4 rounded-3xl border border-slate-100 bg-white px-6 py-10 md:px-10 md:py-12 shadow-[0_20px_50px_rgba(15,23,42,0.08)] text-center">
                         <span
-                            class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white text-primary text-2xl shadow-soft">
+                            class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-pink-50 text-pink-500 text-2xl shadow-md">
                             <i class="fa-solid fa-camera"></i>
                         </span>
-                        <p class="text-base font-semibold text-cocoa-600">
+                        <p class="text-base font-semibold text-slate-900">
                             Belum ada foto galeri yang diunggah.
                         </p>
-                        <p class="max-w-2xl text-sm text-cocoa-400">
-                            Tambahkan dokumentasi kegiatan melalui menu galeri di dashboard admin
-                            untuk membuat pengunjung lebih percaya.
+                        <p class="max-w-2xl text-sm text-slate-500">
+                            Tambahkan dokumentasi kegiatan melalui menu galeri di dashboard admin untuk membuat pengunjung
+                            lebih percaya.
                         </p>
                     </div>
                 </div>
@@ -538,113 +751,285 @@
         </div>
     </section>
 
-    {{-- SECTION: LANGKAH PEMESANAN (3 LANGKAH) --}}
-    <section id="langkah" class="relative py-18 md:py-20 bg-latte-50 border-t border-latte-200/70">
-        <div class="mx-auto max-w-7xl px-6">
-            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 mb-10">
+    {{-- SECTION: LANGKAH PEMESANAN --}}
+    <section id="langkah" class="relative py-20 md:py-24 overflow-hidden"
+        style="
+        background-color: #f8fafc;
+        background-attachment: fixed;
+        background-image:
+            radial-gradient(circle at top left, rgba(244, 114, 182, 0.25), transparent 52%),
+            radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.25), transparent 52%);
+    ">
+        {{-- Decorative Elements --}}
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden">
+            {{-- Floating circles --}}
+            <div class="absolute top-20 left-[5%] w-72 h-72 rounded-full bg-pink-200/30 opacity-60 blur-3xl"></div>
+            <div class="absolute bottom-20 right-[10%] w-80 h-80 rounded-full bg-sky-200/30 opacity-60 blur-3xl"></div>
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-violet-200/20 opacity-40 blur-3xl">
+            </div>
+
+            {{-- Decorative lines --}}
+            <svg class="absolute top-0 right-0 w-1/3 h-full opacity-5" viewBox="0 0 200 400">
+                <path d="M0,0 Q100,100 0,200 T0,400" stroke="currentColor" stroke-width="2" fill="none"
+                    class="text-slate-400" />
+                <path d="M50,0 Q150,100 50,200 T50,400" stroke="currentColor" stroke-width="2" fill="none"
+                    class="text-slate-400" />
+            </svg>
+        </div>
+
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 relative z-10">
+            {{-- Header Section --}}
+            <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 mb-16">
                 <div data-aos="fade-right" class="max-w-xl">
-                    <p class="text-xs font-semibold tracking-[0.20em] uppercase text-primary mb-2">
-                        Cara Pesan
-                    </p>
-                    <h2 class="text-2xl md:text-3xl font-display font-bold text-cocoa-600 mb-3">
-                        3 langkah sederhana sampai makanan siap diambil.
+                    <div class="inline-flex items-center gap-2 mb-4">
+                        <div class="h-px w-8 bg-pink-500"></div>
+                        <p class="text-xs font-semibold tracking-[0.25em] uppercase text-pink-500">
+                            Cara Pesan
+                        </p>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4 leading-tight">
+                        3 Langkah Sederhana<br />
+                        <span class="text-pink-500">Sampai Makanan Siap</span>
                     </h2>
-                    <p class="text-sm md:text-base text-cocoa-400">
-                        Alur dibuat singkat supaya siswa tetap fokus belajar dan tidak kehilangan waktu istirahat hanya untuk antre.
+                    <p class="text-base text-slate-600 leading-relaxed">
+                        Alur dibuat singkat supaya siswa tetap fokus belajar dan tidak kehilangan waktu istirahat hanya
+                        untuk antre.
                     </p>
                 </div>
                 <div data-aos="fade-left">
-                    <a href="{{ route('login') }}"
-                       class="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-primary-dark hover:shadow-lg transition-all duration-300">
+                    <a href="{{ route('produk.list') }}"
+                        class="group inline-flex items-center gap-3 rounded-full bg-slate-900 px-8 py-4 text-sm font-semibold text-white shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
                         Mulai Pesan Sekarang
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                        <i
+                            class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform duration-300"></i>
                     </a>
                 </div>
             </div>
 
-            <div class="grid gap-6 md:grid-cols-3">
-                {{-- Step 1 --}}
-                <div data-aos="fade-up"
-                     class="relative rounded-2xl border border-latte-200 bg-white px-6 py-7 shadow-soft hover:-translate-y-1 transition-all duration-300">
-                    <span class="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-primary-soft px-4 py-1 text-[11px] font-semibold tracking-[0.20em] uppercase text-cocoa-600">
-                        Langkah 01
-                    </span>
-                    <div class="flex items-center justify-between mb-4 pt-2">
-                        <div class="h-12 w-12 rounded-2xl bg-primary/15 text-primary flex items-center justify-center">
-                            <i class="fa-solid fa-user text-base"></i>
-                        </div>
-                        <span class="text-3xl font-display font-bold text-latte-200">01</span>
-                    </div>
-                    <h3 class="text-base font-semibold text-cocoa-600 mb-2">Buka halaman kantin digital</h3>
-                    <p class="text-sm text-cocoa-400">
-                        Akses halaman kantin melalui browser HP atau laptop sebelum jam istirahat dimulai.
-                    </p>
-                    <ul class="mt-4 space-y-2 text-xs text-cocoa-500">
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-primary"></span>
-                            <span>Login dengan akun sekolah atau gunakan akun orang tua.</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-primary"></span>
-                            <span>Aktifkan notifikasi WhatsApp untuk pengingat slot pemesanan.</span>
-                        </li>
-                    </ul>
+            {{-- Steps Container --}}
+            <div class="relative">
+                {{-- Connection Line --}}
+                <div class="hidden md:block absolute top-24 left-0 right-0 h-0.5 bg-slate-200" data-aos="fade"
+                    data-aos-delay="300">
+                    <div class="absolute inset-0 bg-pink-500 origin-left"
+                        style="animation: lineProgress 2s ease-out forwards;"></div>
                 </div>
 
-                {{-- Step 2 --}}
-                <div data-aos="fade-up" data-aos-delay="100"
-                     class="relative rounded-2xl border border-latte-200 bg-white px-6 py-7 shadow-soft hover:-translate-y-1 transition-all duration-300">
-                    <span class="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-greenbrand-soft px-4 py-1 text-[11px] font-semibold tracking-[0.20em] uppercase text-cocoa-600">
-                        Langkah 02
-                    </span>
-                    <div class="flex items-center justify-between mb-4 pt-2">
-                        <div class="h-12 w-12 rounded-2xl bg-emerald-100/20 text-emerald-300 flex items-center justify-center">
-                            <i class="fa-solid fa-utensils text-base"></i>
-                        </div>
-                        <span class="text-3xl font-display font-bold text-latte-200">02</span>
-                    </div>
-                    <h3 class="text-base font-semibold text-cocoa-600 mb-2">Pilih menu & atur pesanan</h3>
-                    <p class="text-sm text-cocoa-400">
-                        Jelajahi menu, pilih produk sesuai selera, atur jumlah, lalu masukkan ke keranjang sebelum jam istirahat.
-                    </p>
-                    <ul class="mt-4 space-y-2 text-xs text-cocoa-500">
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                            <span>Saring menu sesuai kategori favorit atau kebutuhan gizi.</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                            <span>Tambahkan catatan alergi atau level pedas supaya koki siap.</span>
-                        </li>
-                    </ul>
-                </div>
+                <div class="grid gap-8 md:grid-cols-3 relative">
+                    {{-- Step 1 --}}
+                    <div data-aos="fade-up" data-aos-delay="100" class="group relative">
+                        {{-- Card --}}
+                        <div
+                            class="relative rounded-3xl border-2 border-slate-100 bg-white p-8 hover:border-pink-200 transition-all duration-300 hover:shadow-2xl h-full">
+                            {{-- Number Badge --}}
+                            <div class="absolute -top-6 left-8 flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-12 h-12 rounded-full bg-pink-500 text-white font-bold text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    01
+                                </div>
+                                <span
+                                    class="inline-flex items-center gap-2 rounded-full bg-white border-2 border-pink-100 px-4 py-1.5 text-[10px] font-bold tracking-[0.2em] uppercase text-pink-600 shadow-md">
+                                    Langkah Pertama
+                                </span>
+                            </div>
 
-                {{-- Step 3 --}}
-                <div data-aos="fade-up" data-aos-delay="200"
-                     class="relative rounded-2xl border border-latte-200 bg-white px-6 py-7 shadow-soft hover:-translate-y-1 transition-all duration-300">
-                    <span class="absolute -top-4 left-5 inline-flex items-center gap-2 rounded-full bg-yellowbrand-soft px-4 py-1 text-[11px] font-semibold tracking-[0.20em] uppercase text-cocoa-600">
-                        Langkah 03
-                    </span>
-                    <div class="flex items-center justify-between mb-4 pt-2">
-                        <div class="h-12 w-12 rounded-2xl bg-yellow-200/20 text-yellow-300 flex items-center justify-center">
-                            <i class="fa-solid fa-bag-shopping text-base"></i>
+                            {{-- Icon --}}
+                            <div class="flex justify-end mb-6 mt-4">
+                                <div
+                                    class="h-16 w-16 rounded-2xl bg-pink-50 text-pink-500 flex items-center justify-center group-hover:rotate-6 transition-transform duration-300">
+                                    <i class="fa-solid fa-user text-2xl"></i>
+                                </div>
+                            </div>
+
+                            {{-- Content --}}
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 leading-tight">
+                                Buka Halaman<br />Kantin Digital
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                                Akses halaman kantin melalui browser HP atau laptop sebelum jam istirahat dimulai.
+                            </p>
+
+                            {{-- Details --}}
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-pink-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-pink-500 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Login dengan akun sekolah atau
+                                        gunakan akun orang tua</span>
+                                </div>
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-pink-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-pink-500 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Aktifkan notifikasi WhatsApp untuk
+                                        pengingat slot pemesanan</span>
+                                </div>
+                            </div>
+
+                            {{-- Decorative corner --}}
+                            <div class="absolute bottom-0 right-0 w-24 h-24 opacity-5">
+                                <svg viewBox="0 0 100 100" fill="currentColor" class="text-pink-500">
+                                    <circle cx="80" cy="80" r="40" />
+                                </svg>
+                            </div>
                         </div>
-                        <span class="text-3xl font-display font-bold text-latte-200">03</span>
                     </div>
-                    <h3 class="text-base font-semibold text-cocoa-600 mb-2">Bayar & ambil sesuai nomor</h3>
-                    <p class="text-sm text-cocoa-400">
-                        Selesaikan pembayaran (tunai atau cashless), lalu ambil pesanan di loket sesuai nomor antrian ketika status sudah \"siap\".
-                    </p>
-                    <ul class="mt-4 space-y-2 text-xs text-cocoa-500">
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-yellow-300"></span>
-                            <span>Gunakan QRIS, saldo siswa, atau tunai di loket khusus pickup.</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="mt-1 h-1.5 w-1.5 rounded-full bg-yellow-300"></span>
-                            <span>Cek layar antrian dan ambil sesuai nomor agar tetap tertib.</span>
-                        </li>
-                    </ul>
+
+                    {{-- Step 2 --}}
+                    <div data-aos="fade-up" data-aos-delay="200" class="group relative">
+                        {{-- Card --}}
+                        <div
+                            class="relative rounded-3xl border-2 border-slate-100 bg-white p-8 hover:border-emerald-200 transition-all duration-300 hover:shadow-2xl h-full">
+                            {{-- Number Badge --}}
+                            <div class="absolute -top-6 left-8 flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500 text-white font-bold text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    02
+                                </div>
+                                <span
+                                    class="inline-flex items-center gap-2 rounded-full bg-white border-2 border-emerald-100 px-4 py-1.5 text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-600 shadow-md">
+                                    Langkah Kedua
+                                </span>
+                            </div>
+
+                            {{-- Icon --}}
+                            <div class="flex justify-end mb-6 mt-4">
+                                <div
+                                    class="h-16 w-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:rotate-6 transition-transform duration-300">
+                                    <i class="fa-solid fa-utensils text-2xl"></i>
+                                </div>
+                            </div>
+
+                            {{-- Content --}}
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 leading-tight">
+                                Pilih Menu &<br />Atur Pesanan
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                                Jelajahi menu, pilih produk sesuai selera, atur jumlah, lalu masukkan ke keranjang sebelum
+                                jam istirahat.
+                            </p>
+
+                            {{-- Details --}}
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-emerald-600 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Saring menu sesuai kategori
+                                        favorit atau kebutuhan gizi</span>
+                                </div>
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-emerald-600 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Tambahkan catatan alergi atau
+                                        level pedas supaya koki siap</span>
+                                </div>
+                            </div>
+
+                            {{-- Decorative corner --}}
+                            <div class="absolute bottom-0 right-0 w-24 h-24 opacity-5">
+                                <svg viewBox="0 0 100 100" fill="currentColor" class="text-emerald-500">
+                                    <circle cx="80" cy="80" r="40" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Step 3 --}}
+                    <div data-aos="fade-up" data-aos-delay="300" class="group relative">
+                        {{-- Card --}}
+                        <div
+                            class="relative rounded-3xl border-2 border-slate-100 bg-white p-8 hover:border-amber-200 transition-all duration-300 hover:shadow-2xl h-full">
+                            {{-- Number Badge --}}
+                            <div class="absolute -top-6 left-8 flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-12 h-12 rounded-full bg-amber-500 text-white font-bold text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    03
+                                </div>
+                                <span
+                                    class="inline-flex items-center gap-2 rounded-full bg-white border-2 border-amber-100 px-4 py-1.5 text-[10px] font-bold tracking-[0.2em] uppercase text-amber-600 shadow-md">
+                                    Langkah Ketiga
+                                </span>
+                            </div>
+
+                            {{-- Icon --}}
+                            <div class="flex justify-end mb-6 mt-4">
+                                <div
+                                    class="h-16 w-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center group-hover:rotate-6 transition-transform duration-300">
+                                    <i class="fa-solid fa-bag-shopping text-2xl"></i>
+                                </div>
+                            </div>
+
+                            {{-- Content --}}
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 leading-tight">
+                                Bayar & Ambil<br />Sesuai Nomor
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                                Selesaikan pembayaran (tunai atau cashless), lalu ambil pesanan di loket sesuai nomor
+                                antrian ketika status sudah "siap".
+                            </p>
+
+                            {{-- Details --}}
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-amber-500 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Gunakan QRIS, saldo siswa, atau
+                                        tunai di loket khusus pickup</span>
+                                </div>
+                                <div class="flex items-start gap-3 group/item">
+                                    <div
+                                        class="flex-shrink-0 w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center mt-0.5">
+                                        <i class="fa-solid fa-check text-amber-500 text-[10px]"></i>
+                                    </div>
+                                    <span class="text-xs text-slate-600 leading-relaxed">Cek layar antrian dan ambil sesuai
+                                        nomor agar tetap tertib</span>
+                                </div>
+                            </div>
+
+                            {{-- Decorative corner --}}
+                            <div class="absolute bottom-0 right-0 w-24 h-24 opacity-5">
+                                <svg viewBox="0 0 100 100" fill="currentColor" class="text-amber-500">
+                                    <circle cx="80" cy="80" r="40" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Bottom CTA --}}
+            <div data-aos="fade-up" data-aos-delay="400" class="mt-16 text-center">
+                <div
+                    class="inline-flex flex-col sm:flex-row items-center gap-4 p-6 rounded-2xl bg-slate-50 border-2 border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center">
+                            <i class="fa-solid fa-clock text-pink-500 text-lg"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-slate-900">Proses cepat & efisien</p>
+                            <p class="text-xs text-slate-600">Hemat waktu hingga 70% dibanding antre manual</p>
+                        </div>
+                    </div>
+                    <div class="hidden sm:block w-px h-12 bg-slate-200"></div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-halved text-emerald-600 text-lg"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-sm font-semibold text-slate-900">Aman & terpercaya</p>
+                            <p class="text-xs text-slate-600">Data pesanan tersimpan dengan enkripsi</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -653,98 +1038,99 @@
 @endsection
 
 @push('scripts')
-<script>
-    // HERO SLIDER 3 FOTO (AUTO 5 DETIK + BAR)
-    document.addEventListener('DOMContentLoaded', function () {
-        const sliderWrapper = document.querySelector('[data-hero-slider]');
-        const slides = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-slide')) : [];
-        const fills = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-indicator-fill')) : [];
-        const indicators = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-indicator-bar')) : [];
-        const intervalMs = 5000;
-        let current = 0;
-        let autoplayId = null;
+    <script>
+        // HERO SLIDER 3 FOTO (AUTO 5 DETIK + BAR)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sliderWrapper = document.querySelector('[data-hero-slider]');
+            const slides = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-slide')) : [];
+            const fills = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-indicator-fill')) : [];
+            const indicators = sliderWrapper ? Array.from(sliderWrapper.querySelectorAll('.hero-indicator-bar')) :
+            [];
+            const intervalMs = 5000;
+            let current = 0;
+            let autoplayId = null;
 
-        const updateSlides = (index) => {
-            slides.forEach((slide, i) => {
-                slide.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                if (i === index) {
-                    slide.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
-                    slide.classList.add('opacity-100', 'scale-100');
-                } else {
-                    slide.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
-                    slide.classList.remove('opacity-100', 'scale-100');
-                }
-            });
-
-            fills.forEach((fill, i) => {
-                fill.style.transition = i === index
-                    ? `transform ${intervalMs}ms linear`
-                    : 'transform 200ms ease';
-                fill.style.transform = i === index ? 'scaleX(1)' : 'scaleX(0)';
-            });
-        };
-
-        const nextSlide = () => {
-            current = (current + 1) % slides.length;
-            updateSlides(current);
-        };
-
-        const startAutoplay = () => {
-            if (slides.length <= 1 || autoplayId) return;
-            autoplayId = setInterval(nextSlide, intervalMs);
-        };
-
-        const stopAutoplay = () => {
-            if (!autoplayId) return;
-            clearInterval(autoplayId);
-            autoplayId = null;
-        };
-
-        if (slides.length > 0) {
-            updateSlides(current);
-            startAutoplay();
-        }
-
-        if (sliderWrapper) {
-            sliderWrapper.addEventListener('mouseenter', stopAutoplay);
-            sliderWrapper.addEventListener('mouseleave', startAutoplay);
-
-            indicators.forEach((indicator, index) => {
-                indicator.style.cursor = 'pointer';
-                indicator.addEventListener('click', () => {
-                    stopAutoplay();
-                    current = index;
-                    updateSlides(current);
-                    startAutoplay();
+            const updateSlides = (index) => {
+                slides.forEach((slide, i) => {
+                    slide.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    if (i === index) {
+                        slide.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+                        slide.classList.add('opacity-100', 'scale-100');
+                    } else {
+                        slide.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+                        slide.classList.remove('opacity-100', 'scale-100');
+                    }
                 });
-            });
-        }
 
-        // SWIPER UNTUK GALERI
-        const swiper = new Swiper('.gallery-swiper', {
-            slidesPerView: 1.2,
-            spaceBetween: 16,
-            centeredSlides: false,
-            loop: true,
-            autoplay: {
-                delay: 3500,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            breakpoints: {
-                640: {
-                    slidesPerView: 2.2,
-                    spaceBetween: 20,
+                fills.forEach((fill, i) => {
+                    fill.style.transition = i === index ?
+                        `transform ${intervalMs}ms linear` :
+                        'transform 200ms ease';
+                    fill.style.transform = i === index ? 'scaleX(1)' : 'scaleX(0)';
+                });
+            };
+
+            const nextSlide = () => {
+                current = (current + 1) % slides.length;
+                updateSlides(current);
+            };
+
+            const startAutoplay = () => {
+                if (slides.length <= 1 || autoplayId) return;
+                autoplayId = setInterval(nextSlide, intervalMs);
+            };
+
+            const stopAutoplay = () => {
+                if (!autoplayId) return;
+                clearInterval(autoplayId);
+                autoplayId = null;
+            };
+
+            if (slides.length > 0) {
+                updateSlides(current);
+                startAutoplay();
+            }
+
+            if (sliderWrapper) {
+                sliderWrapper.addEventListener('mouseenter', stopAutoplay);
+                sliderWrapper.addEventListener('mouseleave', startAutoplay);
+
+                indicators.forEach((indicator, index) => {
+                    indicator.style.cursor = 'pointer';
+                    indicator.addEventListener('click', () => {
+                        stopAutoplay();
+                        current = index;
+                        updateSlides(current);
+                        startAutoplay();
+                    });
+                });
+            }
+
+            // SWIPER UNTUK GALERI
+            const swiper = new Swiper('.gallery-swiper', {
+                slidesPerView: 1.2,
+                spaceBetween: 16,
+                centeredSlides: false,
+                loop: true,
+                autoplay: {
+                    delay: 3500,
+                    disableOnInteraction: false,
                 },
-                1024: {
-                    slidesPerView: 3.2,
-                    spaceBetween: 24,
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
                 },
-            },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 2.2,
+                        spaceBetween: 20,
+                    },
+                    1024: {
+                        slidesPerView: 3.2,
+                        spaceBetween: 24,
+                    },
+                },
+            });
         });
-    });
-</script>
+    </script>
 @endpush

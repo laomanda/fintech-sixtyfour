@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Asia/Jakarta',
 
     /*
     |--------------------------------------------------------------------------
@@ -122,5 +122,18 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | QRIS Image Path
+    |--------------------------------------------------------------------------
+    |
+    | Allow the application to reference a configurable QRIS image that will be
+    | shown during checkout flows. By default we expect the asset to live
+    | inside the public/assets directory, but this can be overridden.
+    |
+    */
+
+    'qris_image_path' => env('APP_QRIS_IMAGE', 'assets/qris.png'),
 
 ];

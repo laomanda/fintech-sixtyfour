@@ -15,10 +15,11 @@ class LaporanController extends Controller
      */
     public function index(Request $request)
     {
-        $tanggalMulai   = $request->input('tanggal_mulai', now()->toDateString());
+        // default: mulai = tanggal 1 bulan ini, selesai = hari ini
+        $tanggalMulai = $request->input('tanggal_mulai', now()->startOfMonth()->toDateString());
         $tanggalSelesai = $request->input('tanggal_selesai', now()->toDateString());
-        $kasirId        = $request->input('kasir_id');
-        $metode         = $request->input('metode_pembayaran');
+        $kasirId = $request->input('kasir_id');
+        $metode = $request->input('metode_pembayaran');
 
         $query = Transaction::with('kasir')
             ->whereDate('created_at', '>=', $tanggalMulai)
@@ -37,35 +38,36 @@ class LaporanController extends Controller
             ->paginate(20);
 
         $totalTransaksi = $query->count();
-        $totalOmzet     = (clone $query)->sum('total');
+        $totalOmzet = (clone $query)->sum('total');
 
         $daftarKasir = User::where('role', 'kasir')
             ->orderBy('nama')
             ->get();
 
         return view('admin.laporan.index', [
-            'transaksi'      => $transaksi,
+            'transaksi' => $transaksi,
             'totalTransaksi' => $totalTransaksi,
-            'totalOmzet'     => $totalOmzet,
-            'daftarKasir'    => $daftarKasir,
-            'filter'         => [
-                'tanggal_mulai'    => $tanggalMulai,
-                'tanggal_selesai'  => $tanggalSelesai,
-                'kasir_id'         => $kasirId,
-                'metode_pembayaran'=> $metode,
+            'totalOmzet' => $totalOmzet,
+            'daftarKasir' => $daftarKasir,
+            'filter' => [
+                'tanggal_mulai' => $tanggalMulai,
+                'tanggal_selesai' => $tanggalSelesai,
+                'kasir_id' => $kasirId,
+                'metode_pembayaran' => $metode,
             ],
         ]);
     }
+
 
     /**
      * PRINT laporan (tanpa paginate, full list sesuai filter).
      */
     public function print(Request $request)
     {
-        $tanggalMulai   = $request->input('tanggal_mulai', now()->toDateString());
+        $tanggalMulai = $request->input('tanggal_mulai', now()->toDateString());
         $tanggalSelesai = $request->input('tanggal_selesai', now()->toDateString());
-        $kasirId        = $request->input('kasir_id');
-        $metode         = $request->input('metode_pembayaran');
+        $kasirId = $request->input('kasir_id');
+        $metode = $request->input('metode_pembayaran');
 
         $query = Transaction::with('kasir')
             ->whereDate('created_at', '>=', $tanggalMulai)
@@ -82,13 +84,13 @@ class LaporanController extends Controller
         $transaksi = $query->orderBy('created_at')->get();
 
         $totalTransaksi = $transaksi->count();
-        $totalOmzet     = $transaksi->sum('total');
+        $totalOmzet = $transaksi->sum('total');
 
         // Activity log
         ActivityLog::create([
-            'user_id'    => $request->user()->id ?? null,
-            'aksi'       => 'laporan_print',
-            'deskripsi'  => sprintf(
+            'user_id' => $request->user()->id ?? null,
+            'aksi' => 'laporan_print',
+            'deskripsi' => sprintf(
                 'Mencetak laporan penjualan periode %s s/d %s, kasir_id: %s, metode: %s',
                 $tanggalMulai,
                 $tanggalSelesai,
@@ -100,14 +102,14 @@ class LaporanController extends Controller
         ]);
 
         return view('admin.laporan.print', [
-            'transaksi'      => $transaksi,
+            'transaksi' => $transaksi,
             'totalTransaksi' => $totalTransaksi,
-            'totalOmzet'     => $totalOmzet,
-            'filter'         => [
-                'tanggal_mulai'    => $tanggalMulai,
-                'tanggal_selesai'  => $tanggalSelesai,
-                'kasir_id'         => $kasirId,
-                'metode_pembayaran'=> $metode,
+            'totalOmzet' => $totalOmzet,
+            'filter' => [
+                'tanggal_mulai' => $tanggalMulai,
+                'tanggal_selesai' => $tanggalSelesai,
+                'kasir_id' => $kasirId,
+                'metode_pembayaran' => $metode,
             ],
         ]);
     }

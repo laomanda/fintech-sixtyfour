@@ -18,7 +18,7 @@ class TransaksiController extends Controller
      */
     protected function getCartForKasir($kasirId): ?Cart
     {
-        return Cart::with('items.product')
+        return Cart::with('items.product.images')
             ->where('user_id', $kasirId)
             ->where('status', 'aktif')
             ->first();
@@ -38,9 +38,10 @@ class TransaksiController extends Controller
         }
 
         return view('kasir.transaksi.checkout', [
-            'kasir' => $kasir,
-            'cart'  => $cart,
-            'items' => $cart->items,
+            'kasir'         => $kasir,
+            'cart'          => $cart,
+            'items'         => $cart->items,
+            'qrisImageUrl'  => $this->resolveQrisImageUrl(),
         ]);
     }
 
@@ -69,53 +70,58 @@ class TransaksiController extends Controller
 
         $transaksi = null;
 
-        DB::transaction(function () use ($cart, $kasir, $data, $total, $kodeTransaksi, &$transaksi, $request) {
-            $transaksi = Transaction::create([
-                'kode_transaksi'    => $kodeTransaksi,
-                'kasir_id'          => $kasir->id,
-                'customer_nama'     => $data['customer_nama'],
-                'customer_no_hp'    => $data['customer_no_hp'],
-                'total'             => $total,
-                'metode_pembayaran' => $data['metode_pembayaran'],
-                'status'            => 'selesai',
-            ]);
-
-            foreach ($cart->items as $item) {
-                TransactionItem::create([
-                    'transaction_id' => $transaksi->id,
-                    'product_id'     => $item->product_id,
-                    'qty'            => $item->qty,
-                    'harga'          => $item->harga,
-                    'subtotal'       => $item->subtotal,
+        try {
+            DB::transaction(function () use ($cart, $kasir, $data, $total, $kodeTransaksi, &$transaksi, $request) {
+                $transaksi = Transaction::create([
+                    'kode_transaksi'    => $kodeTransaksi,
+                    'kasir_id'          => $kasir->id,
+                    'customer_nama'     => $data['customer_nama'],
+                    'customer_no_hp'    => $data['customer_no_hp'],
+                    'total'             => $total,
+                    'metode_pembayaran' => $data['metode_pembayaran'],
+                    'status'            => 'selesai',
                 ]);
 
-                $product = Product::lockForUpdate()->find($item->product_id);
-                if ($product) {
-                    $stokBaru = $product->stok - $item->qty;
-                    if ($stokBaru < 0) {
-                        abort(422, 'Stok produk ' . $product->nama . ' tidak mencukupi.');
-                    }
-
-                    $product->update([
-                        'stok' => $stokBaru,
+                foreach ($cart->items as $item) {
+                    TransactionItem::create([
+                        'transaction_id' => $transaksi->id,
+                        'product_id'     => $item->product_id,
+                        'qty'            => $item->qty,
+                        'harga'          => $item->harga,
+                        'subtotal'       => $item->subtotal,
                     ]);
+
+                    $product = Product::lockForUpdate()->find($item->product_id);
+                    if ($product) {
+                        $stokBaru = $product->stok - $item->qty;
+                        if ($stokBaru < 0) {
+                            throw new \Exception('Stok produk ' . $product->nama . ' tidak mencukupi.');
+                        }
+
+                        $product->update([
+                            'stok' => $stokBaru,
+                        ]);
+                    }
                 }
-            }
 
-            $cart->update([
-                'status' => 'checkout',
-            ]);
+                $cart->update([
+                    'status' => 'checkout',
+                ]);
 
-            $cart->items()->delete();
+                $cart->items()->delete();
 
-            ActivityLog::create([
-                'user_id'    => $kasir->id,
-                'aksi'       => 'buat_transaksi',
-                'deskripsi'  => 'Kasir membuat transaksi ' . $transaksi->kode_transaksi,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-        });
+                ActivityLog::create([
+                    'user_id'    => $kasir->id,
+                    'aksi'       => 'buat_transaksi',
+                    'deskripsi'  => 'Kasir membuat transaksi ' . $transaksi->kode_transaksi,
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                ]);
+            });
+        } catch (\Exception $e) {
+            return redirect()->route('kasir.cart.index')
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()->route('kasir.transaksi.show', $transaksi->id)
             ->with('success', 'Transaksi berhasil dibuat.');
@@ -134,15 +140,74 @@ class TransaksiController extends Controller
     }
 
     /**
-     * PRINT STRUK transaksi (versi siap window.print()).
+     * PRINT STRUK transaksi (PDF atau Print view).
      */
-    public function print(Transaction $transaksi)
+    public function print(Request $request, Transaction $transaksi)
     {
         $transaksi->load(['items.product', 'kasir']);
 
+        // Ambil jumlah bayar dan kembalian dari query parameter, session, atau default ke total
+        $jumlah_bayar = $request->input('jumlah_bayar');
+        
+        // Cek session untuk data pembayaran terakhir
+        if (!$jumlah_bayar && session('last_payment_' . $transaksi->id)) {
+            $lastPayment = session('last_payment_' . $transaksi->id);
+            $jumlah_bayar = $lastPayment['jumlah_bayar'] ?? null;
+        }
+        
+        // Untuk transaksi cash, selalu tampilkan jumlah bayar dan kembalian
+        // Default ke total jika tidak ada jumlah_bayar
+        if (!$jumlah_bayar) {
+            $jumlah_bayar = $transaksi->total;
+        }
+        
+        $jumlah_bayar = (float) $jumlah_bayar;
+        $kembalian = $jumlah_bayar - $transaksi->total;
+
+        // Cek apakah request PDF
+        $format = $request->input('format', 'print'); // 'print' atau 'pdf'
+
+        if ($format === 'pdf') {
+            return $this->generatePdf($transaksi, $jumlah_bayar, $kembalian);
+        }
+
+        // Default: return view untuk print
         return view('kasir.transaksi.print', [
             'transaksi' => $transaksi,
+            'jumlah_bayar' => $jumlah_bayar,
+            'kembalian' => $kembalian,
         ]);
+    }
+
+    /**
+     * Generate PDF struk transaksi.
+     */
+    protected function generatePdf(Transaction $transaksi, $jumlah_bayar, $kembalian)
+    {
+        $transaksi->load(['items.product', 'kasir']);
+
+        $html = view('kasir.transaksi.print', [
+            'transaksi' => $transaksi,
+            'jumlah_bayar' => $jumlah_bayar,
+            'kembalian' => $kembalian,
+            'format' => 'pdf', // Flag untuk PDF
+        ])->render();
+
+        $options = new \Dompdf\Options();
+        $options->set('isRemoteEnabled', true);
+        $options->set('isHtml5ParserEnabled', true);
+        
+        $dompdf = new \Dompdf\Dompdf($options);
+        $dompdf->loadHtml($html);
+        
+        // Set paper size: 80mm width (226.77pt), auto height
+        $dompdf->setPaper([0, 0, 226.77, 841.89], 'portrait');
+        
+        $dompdf->render();
+
+        $filename = 'Struk-' . $transaksi->kode_transaksi . '-' . now()->format('YmdHis') . '.pdf';
+
+        return $dompdf->stream($filename, ['Attachment' => false]);
     }
 
     /**
@@ -188,5 +253,20 @@ class TransaksiController extends Controller
         $nextNumber = $last ? ($last->id + 1) : 1;
 
         return $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Reuseable resolver untuk URL QRIS.
+     */
+    protected function resolveQrisImageUrl(): string
+    {
+        $relativePath = config('app.qris_image_path', 'assets/qris.png');
+        $absolutePath = public_path($relativePath);
+
+        if ($relativePath && file_exists($absolutePath)) {
+            return asset($relativePath);
+        }
+
+        return 'https://placehold.co/320x320/F97316/FFFFFF?text=Scan+QRIS';
     }
 }

@@ -1,7 +1,6 @@
 // tailwind.config.js
 import forms from '@tailwindcss/forms'
 import typography from '@tailwindcss/typography'
-import lineClamp from '@tailwindcss/line-clamp'
 import aspectRatio from '@tailwindcss/aspect-ratio'
 
 export default {
@@ -13,56 +12,63 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Poppins', 'system-ui', 'sans-serif'],
-        display: ['Fredoka', 'system-ui', 'sans-serif'],
+        // Default body & UI text
+        sans: ['Poppins', 'Helvetica', 'Arial', 'sans-serif'],
+        // Heading yang tegas / judul section
+        heading: ['Poppins', 'Helvetica', 'Arial', 'sans-serif'],
+        // Huruf sambung (dipakai di logo brand / aksen teks)
+        script: ['"Pacifico"', 'cursive'],
       },
       colors: {
+        // Pink bubble gum → warna utama utama (button, accent kuat)
         primary: {
-          soft: '#F4D6BA',
-          DEFAULT: '#C47A45',
-          dark: '#9E5830',
+          50:  '#FFF1F7',
+          100: '#FFD9EC',
+          200: '#FFB3DA',
+          300: '#FF8CC7',
+          400: '#FF6FB8',
+          soft: '#FFE3F3', // buat background lembut
+          DEFAULT: '#FF6FB8',
+          dark: '#E05296',
         },
+
+        // Biru bubble gum → warna utama kedua (badge, link, secondary CTA)
         secondary: {
-          soft: '#E3D9C8',
-          DEFAULT: '#B59D7A',
-          dark: '#8A7351',
+          50:  '#EDF4FF',
+          100: '#D8E7FF',
+          200: '#B7CEFF',
+          300: '#8DAFFF',
+          400: '#5E8CFF',
+          soft: '#E3EDFF',
+          DEFAULT: '#5E8CFF',
+          dark: '#2F63D6',
         },
+
+        // Aksen status (success / warning / error) tetap disiapin
         redbrand: {
-          soft: '#F9B8B0',
-          DEFAULT: '#E1554E',
+          soft: '#FEE2E2',
+          DEFAULT: '#EF4444',
         },
         yellowbrand: {
-          soft: '#F8E3B4',
-          DEFAULT: '#D89B36',
+          soft: '#FEF3C7',
+          DEFAULT: '#F59E0B',
         },
         greenbrand: {
-          soft: '#D7F0DC',
-          DEFAULT: '#2F9B66',
+          soft: '#DCFCE7',
+          DEFAULT: '#22C55E',
         },
-        latte: {
-          50: '#FDF9F4',
-          100: '#F7EEE1',
-          200: '#EFE0CA',
-          300: '#E4CFB0',
-        },
-        cocoa: {
-          100: '#F6E8DC',
-          200: '#E4CBB5',
-          300: '#CFA27C',
-          400: '#B98050',
-          500: '#9D6439',
-          600: '#7B4C2B',
-        },
-        shell: '#F5F1EB',
-        card: '#FFFFFF',
+
+        // Background lembut & card
+        shell: '#F9FAFB',  // background utama body
+        card: '#FFFFFF',   // card / panel
       },
       boxShadow: {
-        soft: '0 12px 30px rgba(15,23,42,0.06)',
+        soft: '0 18px 45px rgba(15,23,42,0.08)', // shadow lembut buat card & navbar
       },
       borderRadius: {
-        '2xl': '1.25rem',
+        '2xl': '1.25rem', // sudut agak bulat, modern
       },
     },
   },
-  plugins: [forms, typography, lineClamp, aspectRatio],
+  plugins: [forms, typography, aspectRatio],
 }

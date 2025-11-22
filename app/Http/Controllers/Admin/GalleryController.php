@@ -30,7 +30,7 @@ class GalleryController extends Controller
             'gambar'            => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'tipe'              => ['nullable', 'string', 'max:50'],
             'is_active'         => ['required', 'boolean'],
-            'urutan'            => ['nullable', 'integer', 'min:0'],
+            'urutan'            => ['nullable|integer|min:0|unique:galleries,urutan'],
         ]);
 
         $path = $request->file('gambar')->store('gallery', 'public');
@@ -70,7 +70,7 @@ class GalleryController extends Controller
             'gambar'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'tipe'              => ['nullable', 'string', 'max:50'],
             'is_active'         => ['required', 'boolean'],
-            'urutan'            => ['nullable', 'integer', 'min:0'],
+            'urutan'            => ['nullable', 'integer', 'min:0|unique:galleries,urutan'],
         ]);
 
         $updateData = [

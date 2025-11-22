@@ -17,6 +17,13 @@ class Transaction extends Model
         'total',
         'metode_pembayaran',
         'status',
+        'payment_status',
+        'order_status',
+        'payment_status',
+    ];
+
+    protected $casts = [
+        'total' => 'integer',
     ];
 
     // Kasir yang memproses transaksi

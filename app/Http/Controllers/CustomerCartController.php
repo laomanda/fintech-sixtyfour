@@ -16,15 +16,23 @@ class CustomerCartController extends Controller
     {
         $sessionId = $request->session()->getId();
 
-        return Cart::firstOrCreate(
-            [
+        $cart = Cart::with(['items.product.images'])
+            ->whereNull('user_id')
+            ->where('session_id', $sessionId)
+            ->where('status', 'aktif')
+            ->first();
+
+        if (!$cart) {
+            $cart = Cart::create([
+                'user_id'    => null,
                 'session_id' => $sessionId,
                 'status'     => 'aktif',
-            ],
-            [
-                'user_id' => null,
-            ]
-        );
+            ]);
+
+            $cart->load(['items.product.images']);
+        }
+
+        return $cart;
     }
 
     /**
@@ -32,7 +40,7 @@ class CustomerCartController extends Controller
      */
     public function index(Request $request)
     {
-        $cart = $this->getCartForSession($request)->load('items.product');
+        $cart = $this->getCartForSession($request)->load('items.product.images');
 
         return view('customer.cart.index', [
             'cart'  => $cart,
@@ -48,12 +56,17 @@ class CustomerCartController extends Controller
         $cart = $this->getCartForSession($request);
 
         $data = $request->validate([
-            'qty' => ['required', 'integer', 'min:1'],
+            'qty' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $product = Product::where('status_aktif', true)->findOrFail($productId);
 
-        $qty      = $data['qty'];
+        $qty      = $data['qty'] ?? 1;
+
+        if ($qty > $product->stok) {
+            return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
+        }
+
         $harga    = $product->harga;      // kolom 'harga' dari migration products
         $subtotal = $harga * $qty;
 
@@ -63,6 +76,11 @@ class CustomerCartController extends Controller
 
         if ($item) {
             $newQty = $item->qty + $qty;
+
+            if ($newQty > $product->stok) {
+                return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
+            }
+
             $item->update([
                 'qty'      => $newQty,
                 'harga'    => $harga,
@@ -78,7 +96,11 @@ class CustomerCartController extends Controller
             ]);
         }
 
-        return redirect()->route('customer.cart.index')
+        if ($request->boolean('redirect_checkout')) {
+            return redirect()->route('customer.checkout.show');
+        }
+
+        return redirect()->back()
             ->with('success', 'Produk ditambahkan ke keranjang.');
     }
 
@@ -97,6 +119,12 @@ class CustomerCartController extends Controller
         $data = $request->validate([
             'qty' => ['required', 'integer', 'min:0'],
         ]);
+
+        $item->loadMissing('product');
+
+        if ($data['qty'] > 0 && $item->product && $data['qty'] > $item->product->stok) {
+            return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
+        }
 
         if ($data['qty'] == 0) {
             $item->delete();

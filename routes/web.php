@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogControll
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Kasir\CartController as KasirCartController;
 use App\Http\Controllers\Kasir\TransaksiController as KasirTransaksiController;
+use App\Http\Controllers\Kasir\LaporanController as KasirLaporanController;
+use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +68,10 @@ Route::post('/checkout', [CustomerCheckoutController::class, 'processCheckout'])
 // Halaman sukses setelah checkout
 Route::get('/checkout/success/{id}', [CustomerCheckoutController::class, 'success'])->name('customer.checkout.success');
 
+// Checkout QRIS
+Route::get('/checkout/qris/{id}', [CustomerCheckoutController::class, 'showQris'])->name('customer.checkout.qris');
+Route::post('/checkout/qris/{transaksi}/confirm', [CustomerCheckoutController::class, 'confirmQrisPayment'])->name('customer.checkout.qris.confirm');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -100,6 +106,7 @@ Route::prefix('admin')
 
         // CRUD Produk
         Route::resource('produk', AdminProductController::class)
+            ->parameters(['produk' => 'product'])
             ->names('produk');
 
         // CRUD Galeri (landing gallery)
@@ -165,6 +172,24 @@ Route::prefix('kasir')
             ->name('transaksi.show');
         Route::get('/transaksi/{transaksi}/print', [KasirTransaksiController::class, 'print'])
             ->name('transaksi.print');
+
+        // Payment kasir
+        Route::get('/payment/waiting-cash', [KasirPaymentController::class, 'waitingCash'])
+            ->name('payment.waiting-cash');
+        Route::get('/payment/waiting-qris', [KasirPaymentController::class, 'waitingQris'])
+            ->name('payment.waiting-qris');
+        Route::post('/payment/confirm-cash/{transaksi}', [KasirPaymentController::class, 'confirmCash'])
+            ->name('payment.confirm-cash');
+        Route::delete('/payment/cancel-cash/{transaksi}', [KasirPaymentController::class, 'cancelCash'])
+            ->name('payment.cancel-cash');
+        Route::post('/payment/confirm-qris/{transaksi}', [KasirPaymentController::class, 'confirmQris'])
+            ->name('payment.confirm-qris');
+
+        // Laporan kasir
+        Route::get('/laporan', [KasirLaporanController::class, 'index'])
+            ->name('laporan.index');
+        Route::get('/laporan/print', [KasirLaporanController::class, 'print'])
+            ->name('laporan.print');
     });
 
 

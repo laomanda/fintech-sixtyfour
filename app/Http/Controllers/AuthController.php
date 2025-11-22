@@ -42,20 +42,24 @@ class AuthController extends Controller
             ]);
 
             if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard');
+                return redirect()->route('admin.dashboard')
+                    ->with('success', 'Selamat datang, ' . $user->name . '!');
             }
 
             if ($user->role === 'kasir') {
-                return redirect()->route('kasir.dashboard');
+                return redirect()->route('kasir.dashboard')
+                    ->with('success', 'Selamat datang, ' . $user->name . '!');
             }
 
-            return redirect()->route('home');
+            return redirect()->route('home')
+                ->with('success', 'Selamat datang, ' . $user->name . '!');
         }
 
         return back()
             ->withErrors([
                 'email' => 'Email atau password salah.',
             ])
+            ->with('error', 'Email atau password yang Anda masukkan salah.')
             ->withInput();
     }
 
