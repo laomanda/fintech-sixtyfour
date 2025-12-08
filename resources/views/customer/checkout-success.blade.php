@@ -150,4 +150,78 @@
             </div>
         </div>
     </section>
+
+    @push('scripts')
+    <script>
+        // Polling untuk check status transaksi setiap 3 detik
+        // Jika status berubah menjadi dibatalkan, redirect ke halaman gagal
+        let pollInterval = null;
+        let pollCount = 0;
+        const maxPollCount = 100; // Maksimal 100 kali polling (5 menit jika 3 detik per polling)
+
+        function checkTransactionStatus() {
+            pollCount++;
+            
+            // Stop polling setelah maksimal
+            if (pollCount > maxPollCount) {
+                if (pollInterval) {
+                    clearInterval(pollInterval);
+                    pollInterval = null;
+                }
+                return;
+            }
+
+            fetch('{{ route("customer.checkout.success", $transaksi->id) }}', {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => {
+                // Check jika response adalah JSON
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                } else {
+                    // Jika bukan JSON, berarti redirect terjadi
+                    // Laravel akan return redirect response
+                    return response.text().then(() => {
+                        // Jika redirect, reload halaman untuk follow redirect
+                        window.location.reload();
+                    });
+                }
+            })
+            .then(data => {
+                if (data && data.redirect) {
+                    // Redirect ke halaman gagal
+                    window.location.href = data.redirect;
+                } else if (data && data.status === 'dibatalkan') {
+                    // Status dibatalkan, redirect ke halaman gagal
+                    window.location.href = '{{ route("customer.checkout.failed", $transaksi->id) }}';
+                } else if (data && data.status === 'selesai') {
+                    // Status selesai, redirect ke halaman complete
+                    window.location.href = '{{ route("customer.checkout.success", $transaksi->id) }}';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking transaction status:', error);
+            });
+        }
+
+        // Mulai polling setelah halaman load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mulai polling setiap 3 detik
+            pollInterval = setInterval(checkTransactionStatus, 3000);
+        });
+
+        // Stop polling saat user meninggalkan halaman
+        window.addEventListener('beforeunload', function() {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+            }
+        });
+    </script>
+    @endpush
 @endsection

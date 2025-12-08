@@ -34,7 +34,7 @@
                                     Kantin Digital
                                 </p>
                                 <p class="text-lg font-semibold text-slate-900">
-                                    DonaTea Kantin
+                                    <span class="text-lg font-semibold text-pink-500" style="font-family: 'Pacifico','Poppins',cursive;">DonaTea</span> Kantin
                                 </p>
                                 <p class="text-xs text-slate-500 mt-1">
                                     Fresh drink, happy mood, transaksi cashless.
@@ -90,13 +90,18 @@
                         {{-- Password --}}
                         <div class="space-y-2">
                             <label for="password" class="text-sm font-medium text-slate-700">Password</label>
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-pink-400 focus:ring-2 focus:ring-pink-300/50"
-                                placeholder="********"
-                                required>
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-pink-400 focus:ring-2 focus:ring-pink-300/50 pr-10"
+                                    placeholder="********"
+                                    required>
+                                <button type="button" id="toggle-password" aria-label="Tampilkan kata sandi" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600">
+                                    <i class="fa-regular fa-eye" id="toggle-password-icon"></i>
+                                </button>
+                            </div>
                             @error('password')
                                 <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
                             @enderror
@@ -129,3 +134,28 @@
         </div>
     </section>
 @endsection
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.getElementById('toggle-password');
+            const input = document.getElementById('password');
+            const icon = document.getElementById('toggle-password-icon');
+            if (!toggle || !input || !icon) return;
+
+            toggle.addEventListener('click', function() {
+                const isHidden = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isHidden ? 'text' : 'password');
+                // Toggle icon
+                if (isHidden) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                    toggle.setAttribute('aria-label', 'Sembunyikan kata sandi');
+                } else {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                    toggle.setAttribute('aria-label', 'Tampilkan kata sandi');
+                }
+            });
+        });
+    </script>
+@endpush

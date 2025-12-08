@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CustomerCartController extends Controller
 {
@@ -28,10 +29,8 @@ class CustomerCartController extends Controller
                 'session_id' => $sessionId,
                 'status'     => 'aktif',
             ]);
-
             $cart->load(['items.product.images']);
         }
-
         return $cart;
     }
 
@@ -40,11 +39,13 @@ class CustomerCartController extends Controller
      */
     public function index(Request $request)
     {
-        $cart = $this->getCartForSession($request)->load('items.product.images');
+        $cart = $this->getCartForSession($request);
+        // Load items agar data segar
+        $items = $cart->items;
 
         return view('customer.cart.index', [
             'cart'  => $cart,
-            'items' => $cart->items,
+            'items' => $items,
         ]);
     }
 
@@ -63,7 +64,16 @@ class CustomerCartController extends Controller
 
         $qty      = $data['qty'] ?? 1;
 
-        if ($qty > $product->stok) {
+        // hitung reserved qty oleh carts selain session ini (agar tidak double-count milik kita)
+        $sessionId = $request->session()->getId();
+        $reservedByOthers = CartItem::whereHas('cart', function ($q) use ($sessionId) {
+            $q->where('status', 'aktif')
+                ->where('session_id', '!=', $sessionId);
+        })->where('product_id', $product->id)->sum('qty');
+
+        $availableForAdd = max(0, $product->stok - $reservedByOthers);
+
+        if ($qty > $availableForAdd) {
             return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
         }
 
@@ -73,27 +83,48 @@ class CustomerCartController extends Controller
         $item = CartItem::where('cart_id', $cart->id)
             ->where('product_id', $product->id)
             ->first();
+        // Wrap add/update in a DB transaction and re-check reserved amount to reduce race condition windows
+        try {
+            DB::transaction(function () use ($cart, $product, $qty, $harga, $subtotal, $request) {
+                // recompute reserved by others to ensure fresh data in transaction
+                $sessionId = $request->session()->getId();
+                $reservedByOthersLocal = CartItem::whereHas('cart', function ($q) use ($sessionId) {
+                    $q->where('status', 'aktif')
+                        ->where('session_id', '!=', $sessionId);
+                })->where('product_id', $product->id)->sum('qty');
 
-        if ($item) {
-            $newQty = $item->qty + $qty;
+                $itemLocal = CartItem::where('cart_id', $cart->id)
+                    ->where('product_id', $product->id)
+                    ->first();
 
-            if ($newQty > $product->stok) {
-                return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
-            }
+                if ($itemLocal) {
+                    $newQty = $itemLocal->qty + $qty;
 
-            $item->update([
-                'qty'      => $newQty,
-                'harga'    => $harga,
-                'subtotal' => $harga * $newQty,
-            ]);
-        } else {
-            CartItem::create([
-                'cart_id'    => $cart->id,
-                'product_id' => $product->id,
-                'qty'        => $qty,
-                'harga'      => $harga,
-                'subtotal'   => $subtotal,
-            ]);
+                    if ($newQty > $product->stok - $reservedByOthersLocal) {
+                        throw new \Exception('Stok produk tidak mencukupi.');
+                    }
+
+                    $itemLocal->update([
+                        'qty'      => $newQty,
+                        'harga'    => $harga,
+                        'subtotal' => $harga * $newQty,
+                    ]);
+                } else {
+                    if ($qty > $product->stok - $reservedByOthersLocal) {
+                        throw new \Exception('Stok produk tidak mencukupi.');
+                    }
+
+                    CartItem::create([
+                        'cart_id'    => $cart->id,
+                        'product_id' => $product->id,
+                        'qty'        => $qty,
+                        'harga'      => $harga,
+                        'subtotal'   => $subtotal,
+                    ]);
+                }
+            });
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', $e->getMessage());
         }
 
         if ($request->boolean('redirect_checkout')) {
@@ -111,9 +142,8 @@ class CustomerCartController extends Controller
     {
         $cart = $this->getCartForSession($request);
 
-        // pastiin item ini beneran milik cart session ini
         if ($item->cart_id !== $cart->id) {
-            abort(403);
+            return response()->json(['message' => 'Unauthorized'], 403);
         }
 
         $data = $request->validate([
@@ -122,24 +152,52 @@ class CustomerCartController extends Controller
 
         $item->loadMissing('product');
 
-        if ($data['qty'] > 0 && $item->product && $data['qty'] > $item->product->stok) {
-            return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
+        // Logic cek stok (sama seperti sebelumnya)
+        if ($data['qty'] > 0 && $item->product) {
+            $sessionId = $request->session()->getId();
+            $reservedByOthers = CartItem::whereHas('cart', function ($q) use ($sessionId) {
+                $q->where('status', 'aktif')->where('session_id', '!=', $sessionId);
+            })->where('product_id', $item->product->id)->sum('qty');
+
+            if ($data['qty'] > $item->product->stok - $reservedByOthers) {
+                // Return Error JSON jika Ajax
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Stok produk tidak mencukupi.',
+                        'current_qty' => $item->qty
+                    ], 422);
+                }
+                return redirect()->back()->with('error', 'Stok produk tidak mencukupi.');
+            }
         }
 
+        // Jika qty 0, hapus
         if ($data['qty'] == 0) {
             $item->delete();
-
-            return redirect()->route('customer.cart.index')
-                ->with('success', 'Item dihapus dari keranjang.');
+            $message = 'Item dihapus dari keranjang.';
+        } else {
+            $item->update([
+                'qty'      => $data['qty'],
+                'subtotal' => $item->harga * $data['qty'],
+            ]);
+            $message = 'Keranjang diperbarui.';
         }
 
-        $item->update([
-            'qty'      => $data['qty'],
-            'subtotal' => $item->harga * $data['qty'],
-        ]);
+        // RESPONS JSON UNTUK AJAX
+        if ($request->wantsJson()) {
+            $totals = $this->getCartTotals($cart);
 
-        return redirect()->route('customer.cart.index')
-            ->with('success', 'Keranjang diperbarui.');
+            return response()->json(array_merge($totals, [
+                'status' => 'success',
+                'message' => $message,
+                // Data spesifik item ini
+                'item_subtotal' => 'Rp' . number_format($item->harga * $data['qty'], 0, ',', '.'),
+                'removed' => $data['qty'] == 0
+            ]));
+        }
+
+        return redirect()->route('customer.cart.index')->with('success', $message);
     }
 
     /**
@@ -155,8 +213,15 @@ class CustomerCartController extends Controller
 
         $item->delete();
 
-        return redirect()->route('customer.cart.index')
-            ->with('success', 'Item dihapus dari keranjang.');
+        if ($request->wantsJson()) {
+            $totals = $this->getCartTotals($cart);
+            return response()->json(array_merge($totals, [
+                'status' => 'success',
+                'message' => 'Item dihapus dari keranjang.'
+            ]));
+        }
+
+        return redirect()->route('customer.cart.index')->with('success', 'Item dihapus dari keranjang.');
     }
 
     /**
@@ -165,10 +230,32 @@ class CustomerCartController extends Controller
     public function clear(Request $request)
     {
         $cart = $this->getCartForSession($request);
-
         $cart->items()->delete();
 
-        return redirect()->route('customer.cart.index')
-            ->with('success', 'Keranjang dikosongkan.');
+        if ($request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Keranjang dikosongkan.',
+                'totalItems' => 0,
+                'totalHargaFmt' => 'Rp0'
+            ]);
+        }
+
+        return redirect()->route('customer.cart.index')->with('success', 'Keranjang dikosongkan.');
+    }
+
+    private function getCartTotals(Cart $cart)
+    {
+        // Pastikan relasi items ter-refresh
+        $cart->load('items');
+
+        $totalItems = $cart->items->sum('qty');
+        $totalHarga = $cart->items->sum('subtotal');
+
+        return [
+            'totalItems' => $totalItems,
+            'totalHargaRaw' => $totalHarga,
+            'totalHargaFmt' => 'Rp' . number_format($totalHarga, 0, ',', '.'),
+        ];
     }
 }

@@ -196,40 +196,6 @@
                             melihat detail, informasi singkat, dan ulasan pelanggan.
                         </p>
                     </div>
-
-                    {{-- Stats Cards --}}
-                    <div class="grid grid-cols-2 gap-4 max-w-lg">
-                        {{-- Card: Total Menu --}}
-                        <div class="rounded-2xl p-5 shadow-xl bg-pink-50 border border-pink-100">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                                    <i class="fa-solid fa-burger text-pink-500 text-sm"></i>
-                                </div>
-                                <span class="text-2xl font-bold text-slate-900">
-                                    {{ $products->total() }}
-                                </span>
-                            </div>
-                            <p class="text-xs text-pink-700 font-medium">
-                                Menu aktif tersedia
-                            </p>
-                        </div>
-
-                        {{-- Card: Estimasi Waktu --}}
-                        <div class="rounded-2xl p-5 shadow-xl bg-sky-50 border border-sky-100">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                                    <i class="fa-solid fa-clock text-sky-500 text-sm"></i>
-                                </div>
-                                <span class="text-2xl font-bold text-slate-900">
-                                    10
-                                </span>
-                            </div>
-                            <p class="text-xs text-sky-700 font-medium">
-                                Estimasi menit persiapan
-                            </p>
-                        </div>
-                    </div>
-
                 </div>
 
                 {{-- Right Content - Floating Card Preview --}}

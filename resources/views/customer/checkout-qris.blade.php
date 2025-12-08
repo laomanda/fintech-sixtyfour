@@ -170,4 +170,65 @@
             </div>
         </div>
     </section>
+@push('scripts')
+    <script>
+        // Poll order status every 3s to update UI in real time (check for menunggu_verifikasi or selesai)
+        let qrisPollInterval = null;
+        let qrisPollCount = 0;
+        const qrisMaxPoll = 100; // ~5 minutes with 3s interval
+
+        function checkQrisStatus() {
+            qrisPollCount++;
+            if (qrisPollCount > qrisMaxPoll) {
+                if (qrisPollInterval) clearInterval(qrisPollInterval);
+                return;
+            }
+
+            fetch('{{ route("customer.checkout.success", $transaksi->id) }}', {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data) return;
+                if (data.redirect) { window.location.href = data.redirect; return; }
+
+                // Update UI depending on status / payment_status
+                const payForm = document.querySelector('form[action*="checkout/qris/"]');
+                const payButton = payForm ? payForm.querySelector('button[type="submit"]') : null;
+                if (data.status === 'menunggu_verifikasi') {
+                    if (payButton) payButton.disabled = true;
+                    const msg = document.createElement('div');
+                    msg.className = 'w-full rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-700';
+                    msg.innerHTML = 'Status pesanan: <strong>Menunggu verifikasi</strong>. Silakan tunjukkan bukti pembayaran ke kasir.';
+                    if (payForm && !payForm.__replaced) {
+                        payForm.parentNode.replaceChild(msg, payForm);
+                        payForm.__replaced = true;
+                    }
+                } else if (data.status === 'selesai') {
+                    // Redirect to success page or full complete page
+                    window.location.href = '{{ route("customer.checkout.success", $transaksi->id) }}';
+                }
+            })
+            .catch(() => {});
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            qrisPollInterval = setInterval(checkQrisStatus, 3000);
+            // If Echo available, subscribe to transaction updates and update UI immediately
+            if (window.Echo) {
+                window.Echo.channel('transactions').listen('TransactionUpdated', (e) => {
+                    if (e.id === {{ $transaksi->id }}) {
+                        // refresh page UI by running checkQrisStatus once
+                        checkQrisStatus();
+                    }
+                });
+            }
+        });
+
+        window.addEventListener('beforeunload', function() { if (qrisPollInterval) clearInterval(qrisPollInterval); });
+    </script>
+@endpush
+
 @endsection

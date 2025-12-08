@@ -141,7 +141,7 @@
 
                                 <input type="number" min="0" name="qty"
                                        value="{{ $item->qty }}"
-                                       class="w-12 bg-transparent border-0 text-center text-slate-700 font-semibold focus:ring-0"
+                                       class="w-14 bg-transparent border-0 text-center text-slate-700 font-semibold focus:ring-0"
                                        onchange="this.form.submit()">
 
                                 <button type="button"

@@ -129,6 +129,14 @@ class LandingController extends Controller
             ->where('status_aktif', true)
             ->findOrFail($id);
 
+        // Hitung reserved quantity di semua cart aktif (termasuk cart session sendiri)
+        $reserved = \App\Models\CartItem::whereHas('cart', function ($q) {
+            $q->where('status', 'aktif');
+        })->where('product_id', $product->id)->sum('qty');
+
+        // Available stock that can still be added/checked out (cannot be negative)
+        $availableStock = max(0, $product->stok - $reserved);
+
         $reviews = $product->reviews;
 
         // Hitung average rating
@@ -145,6 +153,27 @@ class LandingController extends Controller
             'reviews' => $reviews,
             'averageRating' => $averageRating,
             'ratingCounts' => $ratingCounts,
+            'availableStock' => $availableStock,
+        ]);
+    }
+
+    /**
+     * Return product availability (JSON) — used by client to refresh stock in real time.
+     */
+    public function availability($id)
+    {
+        $product = Product::findOrFail($id);
+
+        $reserved = \App\Models\CartItem::whereHas('cart', function ($q) {
+            $q->where('status', 'aktif');
+        })->where('product_id', $product->id)->sum('qty');
+
+        $availableStock = max(0, $product->stok - $reserved);
+
+        return response()->json([
+            'available' => $availableStock,
+            'stok' => $product->stok,
+            'reserved' => $reserved,
         ]);
     }
 }

@@ -248,7 +248,7 @@
         {{-- SIDEBAR APPLE STYLE --}}
         <aside
             class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-primary-50 border-r border-primary-100/60 shadow-lg
-       lg:static lg:translate-x-0 transition-transform duration-300"
+       lg:static lg:translate-x-0 transition-transform duration-300 overflow-hidden"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
 
             {{-- Brand --}}
@@ -265,7 +265,7 @@
             </div>
 
             {{-- Navigation Menu --}}
-            <nav class="flex-1 px-3 py-4">
+            <nav class="flex-1 min-h-0 px-3 py-4">
                 <div
                     class="sidebar-nav h-full overflow-y-auto space-y-1 rounded-3xl bg-white/95
                    border border-primary-100 shadow-sm px-2 py-3">
@@ -285,6 +285,9 @@
 
                         <x-sidebar-link icon="fa-file-lines" :href="route('admin.laporan.index')" label="Laporan Keuangan"
                             :active="request()->routeIs('admin.laporan.*')" />
+
+                        <x-sidebar-link icon="fa-users" :href="route('admin.user.index')" label="Manajemen User"
+                            :active="request()->routeIs('admin.user.*')" />
 
                         <x-sidebar-link icon="fa-user-clock" :href="route('admin.activity-logs.index')" label="Aktivitas User"
                             :active="request()->routeIs('admin.activity-logs.*')" />
@@ -526,6 +529,11 @@
             document.addEventListener('submit', function(e) {
                 const form = e.target;
                 
+                // Skip form yang memiliki data-no-confirm (form ini sudah handle konfirmasi sendiri)
+                if (form.hasAttribute('data-no-confirm')) {
+                    return;
+                }
+                
                 // Hanya handle form dengan data-confirm
                 if (!form.hasAttribute('data-confirm')) {
                     return;
@@ -597,6 +605,11 @@
             // Handle form dengan data-confirm menggunakan event delegation
             document.addEventListener('submit', function(e) {
                 const form = e.target;
+                
+                // Skip form yang memiliki data-no-confirm (form ini sudah handle konfirmasi sendiri)
+                if (form.hasAttribute('data-no-confirm')) {
+                    return;
+                }
                 
                 // Hanya handle form dengan data-confirm
                 if (!form.hasAttribute('data-confirm')) {

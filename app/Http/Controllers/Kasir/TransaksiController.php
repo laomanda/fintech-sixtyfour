@@ -117,6 +117,8 @@ class TransaksiController extends Controller
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                 ]);
+                // Broadcast event so waiting lists update in real-time
+                event(new \App\Events\TransactionCreated($transaksi));
             });
         } catch (\Exception $e) {
             return redirect()->route('kasir.cart.index')
@@ -148,21 +150,43 @@ class TransaksiController extends Controller
 
         // Ambil jumlah bayar dan kembalian dari query parameter, session, atau default ke total
         $jumlah_bayar = $request->input('jumlah_bayar');
-        
+
         // Cek session untuk data pembayaran terakhir
         if (!$jumlah_bayar && session('last_payment_' . $transaksi->id)) {
             $lastPayment = session('last_payment_' . $transaksi->id);
             $jumlah_bayar = $lastPayment['jumlah_bayar'] ?? null;
         }
-        
+
         // Untuk transaksi cash, selalu tampilkan jumlah bayar dan kembalian
         // Default ke total jika tidak ada jumlah_bayar
         if (!$jumlah_bayar) {
             $jumlah_bayar = $transaksi->total;
         }
-        
+
         $jumlah_bayar = (float) $jumlah_bayar;
         $kembalian = $jumlah_bayar - $transaksi->total;
+
+        // Set jumlah_bayar dan kembalian ke transaksi untuk view
+        $transaksi->jumlah_bayar = $transaksi->metode_pembayaran === 'cash' ? $jumlah_bayar : null;
+        $transaksi->kembalian = $transaksi->metode_pembayaran === 'cash' ? $kembalian : null;
+
+        // Konversi single transaction ke collection untuk kompatibilitas dengan view
+        $transaksiCollection = collect([$transaksi]);
+
+        // Ambil kasir dari transaksi
+        $kasir = $transaksi->kasir;
+
+        // Buat filter untuk view
+        $filter = [
+            'tanggal_mulai' => $transaksi->created_at->format('Y-m-d'),
+            'tanggal_selesai' => $transaksi->created_at->format('Y-m-d'),
+            'metode_pembayaran' => $transaksi->metode_pembayaran,
+        ];
+
+        // Hitung summary
+        $totalTransaksi = 1;
+        $totalOmzet = $transaksi->total;
+        $totalKembalian = $transaksi->metode_pembayaran === 'cash' ? $kembalian : 0;
 
         // Cek apakah request PDF
         $format = $request->input('format', 'print'); // 'print' atau 'pdf'
@@ -173,9 +197,12 @@ class TransaksiController extends Controller
 
         // Default: return view untuk print
         return view('kasir.transaksi.print', [
-            'transaksi' => $transaksi,
-            'jumlah_bayar' => $jumlah_bayar,
-            'kembalian' => $kembalian,
+            'transaksi' => $transaksiCollection,
+            'kasir' => $kasir,
+            'filter' => $filter,
+            'totalTransaksi' => $totalTransaksi,
+            'totalOmzet' => $totalOmzet,
+            'totalKembalian' => $totalKembalian,
         ]);
     }
 
@@ -186,23 +213,48 @@ class TransaksiController extends Controller
     {
         $transaksi->load(['items.product', 'kasir']);
 
+        // Set jumlah_bayar dan kembalian ke transaksi untuk view
+        $transaksi->jumlah_bayar = $transaksi->metode_pembayaran === 'cash' ? $jumlah_bayar : null;
+        $transaksi->kembalian = $transaksi->metode_pembayaran === 'cash' ? $kembalian : null;
+
+        // Konversi single transaction ke collection untuk kompatibilitas dengan view
+        $transaksiCollection = collect([$transaksi]);
+
+        // Ambil kasir dari transaksi
+        $kasir = $transaksi->kasir;
+
+        // Buat filter untuk view
+        $filter = [
+            'tanggal_mulai' => $transaksi->created_at->format('Y-m-d'),
+            'tanggal_selesai' => $transaksi->created_at->format('Y-m-d'),
+            'metode_pembayaran' => $transaksi->metode_pembayaran,
+        ];
+
+        // Hitung summary
+        $totalTransaksi = 1;
+        $totalOmzet = $transaksi->total;
+        $totalKembalian = $transaksi->metode_pembayaran === 'cash' ? $kembalian : 0;
+
         $html = view('kasir.transaksi.print', [
-            'transaksi' => $transaksi,
-            'jumlah_bayar' => $jumlah_bayar,
-            'kembalian' => $kembalian,
+            'transaksi' => $transaksiCollection,
+            'kasir' => $kasir,
+            'filter' => $filter,
+            'totalTransaksi' => $totalTransaksi,
+            'totalOmzet' => $totalOmzet,
+            'totalKembalian' => $totalKembalian,
             'format' => 'pdf', // Flag untuk PDF
         ])->render();
 
         $options = new \Dompdf\Options();
         $options->set('isRemoteEnabled', true);
         $options->set('isHtml5ParserEnabled', true);
-        
+
         $dompdf = new \Dompdf\Dompdf($options);
         $dompdf->loadHtml($html);
-        
+
         // Set paper size: 80mm width (226.77pt), auto height
         $dompdf->setPaper([0, 0, 226.77, 841.89], 'portrait');
-        
+
         $dompdf->render();
 
         $filename = 'Struk-' . $transaksi->kode_transaksi . '-' . now()->format('YmdHis') . '.pdf';
@@ -217,27 +269,62 @@ class TransaksiController extends Controller
     {
         $kasir = $request->user();
 
-        $tanggalMulai   = $request->input('tanggal_mulai');
-        $tanggalSelesai = $request->input('tanggal_selesai');
+    // default: bulan ini
+    $tanggalMulai   = $request->input('tanggal_mulai')
+        ?: now()->startOfMonth()->toDateString();
+    $tanggalSelesai = $request->input('tanggal_selesai')
+        ?: now()->toDateString();
 
-        $query = Transaction::where('kasir_id', $kasir->id);
+    $metode  = $request->input('metode_pembayaran'); // 'cash' / 'qris' / null
+    $q       = $request->input('q');                 // search kode / nama / hp
 
-        if ($tanggalMulai) {
-            $query->whereDate('created_at', '>=', $tanggalMulai);
-        }
+    $baseQuery = Transaction::where('kasir_id', $kasir->id)
+        ->whereDate('created_at', '>=', $tanggalMulai)
+        ->whereDate('created_at', '<=', $tanggalSelesai)
+        ->where('order_status', '!=', 'dibatalkan'); // Jangan tampilkan transaksi yang dibatalkan
 
-        if ($tanggalSelesai) {
-            $query->whereDate('created_at', '<=', $tanggalSelesai);
-        }
+    if ($metode) {
+        $baseQuery->where('metode_pembayaran', $metode);
+    }
 
-        $transaksi = $query->orderByDesc('created_at')->paginate(20);
+    if ($q) {
+        $baseQuery->where(function ($query) use ($q) {
+            $query->where('kode_transaksi', 'like', "%{$q}%")
+                ->orWhere('customer_nama', 'like', "%{$q}%")
+                ->orWhere('customer_no_hp', 'like', "%{$q}%");
+        });
+    }
+
+    // Data tabel
+    $transaksi = (clone $baseQuery)
+        ->orderByDesc('created_at')
+        ->paginate(20);
+
+    // Statistik
+    $totalTransaksi = (clone $baseQuery)->count();
+    $totalOmzet     = (clone $baseQuery)->sum('total');
+
+    $byMethod = (clone $baseQuery)
+        ->selectRaw('metode_pembayaran, SUM(total) as total')
+        ->groupBy('metode_pembayaran')
+        ->pluck('total', 'metode_pembayaran');
+
+    $totalCash = $byMethod['cash'] ?? 0;
+    $totalQris = $byMethod['qris'] ?? 0;
 
         return view('kasir.transaksi.index', [
-            'transaksi'      => $transaksi,
-            'tanggal_mulai'  => $tanggalMulai,
-            'tanggal_selesai'=> $tanggalSelesai,
+        'transaksi'          => $transaksi,
+        'tanggal_mulai'      => $tanggalMulai,
+        'tanggal_selesai'    => $tanggalSelesai,
+        'metode_pembayaran'  => $metode,
+        'q'                  => $q,
+        'totalTransaksi'     => $totalTransaksi,
+        'totalOmzet'         => $totalOmzet,
+        'totalCash'          => $totalCash,
+        'totalQris'          => $totalQris,
         ]);
     }
+
 
     /**
      * Generate kode transaksi unik.

@@ -134,6 +134,8 @@ class CustomerCheckoutController extends Controller
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                 ]);
+                // broadcast transaction created
+                event(new \App\Events\TransactionCreated($transaksi));
             });
         } catch (\Exception $e) {
             return redirect()->route('customer.cart.index')
@@ -156,6 +158,27 @@ class CustomerCheckoutController extends Controller
     {
         $transaksi = Transaction::with(['items.product', 'kasir'])->findOrFail($id);
 
+        // Handle AJAX request untuk polling status
+        if (request()->ajax() || request()->wantsJson()) {
+            // Jika transaksi dibatalkan, return redirect URL
+            if ($transaksi->order_status === 'dibatalkan') {
+                return response()->json([
+                    'redirect' => route('customer.checkout.failed', $transaksi->id)
+                ]);
+            }
+
+            // Return status saat ini
+            return response()->json([
+                'status' => $transaksi->order_status,
+                'payment_status' => $transaksi->payment_status,
+            ]);
+        }
+
+        // Jika transaksi dibatalkan, redirect ke halaman gagal
+        if ($transaksi->order_status === 'dibatalkan') {
+            return redirect()->route('customer.checkout.failed', $transaksi->id);
+        }
+
         if ($transaksi->order_status === 'selesai') {
             return view('customer.checkout-complete', [
                 'transaksi' => $transaksi,
@@ -168,6 +191,23 @@ class CustomerCheckoutController extends Controller
         }
 
         return view('customer.checkout-success', [
+            'transaksi' => $transaksi,
+        ]);
+    }
+
+    /**
+     * Halaman gagal / transaksi dibatalkan customer.
+     */
+    public function failed($id)
+    {
+        $transaksi = Transaction::with(['items.product', 'kasir'])->findOrFail($id);
+
+        // Jika transaksi tidak dibatalkan, redirect sesuai status
+        if ($transaksi->order_status !== 'dibatalkan') {
+            return redirect()->route('customer.checkout.success', $transaksi->id);
+        }
+
+        return view('customer.checkout-failed', [
             'transaksi' => $transaksi,
         ]);
     }
@@ -208,6 +248,8 @@ class CustomerCheckoutController extends Controller
             $transaksi->update([
                 'order_status' => 'menunggu_verifikasi',
             ]);
+            // broadcast update to notify kasir rooms
+            event(new \App\Events\TransactionUpdated($transaksi));
         }
 
         return redirect()->route('customer.checkout.qris', $transaksi->id)

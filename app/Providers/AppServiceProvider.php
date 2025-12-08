@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use App\Models\ActivityLog;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\View;
@@ -71,5 +72,9 @@ class AppServiceProvider extends ServiceProvider
                 'unreadNotificationCount' => $unreadCount,
             ]);
         });
+
+        if (str_contains(request()->getHost(), 'ngrok-free.app')) {
+            URL::forceScheme('https');
+        }
     }
 }

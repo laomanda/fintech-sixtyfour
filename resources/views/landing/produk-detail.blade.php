@@ -4,6 +4,40 @@
 
 @section('content')
 
+<div x-data="{
+        qty: {{ ($availableStock ?? $product->stok) > 0 ? 1 : 0 }},
+        stok: Number({{ $availableStock ?? $product->stok }}),
+        harga: Number({{ $product->harga }}),
+        __pollInterval: null,
+        lastUpdated: null,
+        refresh() {
+            // Use same-origin credentials so session-based calculations (if needed) are correct.
+            fetch('{{ route('produk.availability', $product->id) }}', { credentials: 'same-origin', cache: 'no-store' })
+                .then(r => {
+                    if (!r.ok) throw new Error('Network response not OK');
+                    return r.json();
+                })
+                .then(d => {
+                    // Normalize value types to Number to avoid string-binary issues in comparisons
+                    const newAvailable = Number(d.available ?? d.stok ?? 0);
+                    if (!Number.isFinite(newAvailable)) return;
+                    // Simple debug log to verify backend response when troubleshooting
+                    console.debug('[ProdukAvailability]', 'id: {{ $product->id }}', d);
+                    this.stok = newAvailable;
+                    // Ensure qty is still valid after stock change
+                    const maxAllowed = Math.max(0, this.stok);
+                    this.qty = Math.min(this.qty, maxAllowed);
+                    if (this.qty === 0 && maxAllowed > 0) this.qty = 1;
+                    this.lastUpdated = new Date().toLocaleTimeString();
+                })
+                .catch(err => {
+                    // Keep it silent in production, but log useful debug info
+                    console.warn('[ProdukAvailability] fetch failed', err);
+                });
+        }
+    }"
+    x-init="function() { this.refresh(); window.addEventListener('pageshow', (e) => { if (e.persisted) this.refresh(); }); window.addEventListener('focus', () => this.refresh()); this.__pollInterval = setInterval(() => this.refresh(), 3000); window.addEventListener('beforeunload', () => clearInterval(this.__pollInterval)); }">
+
     {{-- HERO DETAIL --}}
     <section class="bg-sky-50 border-b border-slate-200/70 py-14 md:py-16">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 space-y-4">
@@ -42,19 +76,20 @@
                         </span>
                     </div>
 
-                    @if ($product->stok > 0)
+                    <template x-if="stok > 0">
                         <div
                             class="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-emerald-600">
                             <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                            <span>Stok tersedia: {{ $product->stok }} porsi</span>
+                            <span>Stok tersedia: <span x-text="Math.max(stok - qty, 0)"></span> porsi</span>
                         </div>
-                    @else
+                    </template>
+                    <template x-if="stok <= 0">
                         <div
                             class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-slate-600">
                             <span class="h-2 w-2 rounded-full bg-slate-500"></span>
                             <span>Stok habis</span>
                         </div>
-                    @endif
+                    </template>
                 </div>
             </div>
         </div>
@@ -108,14 +143,29 @@
                 <div class="rounded-3xl bg-sky-50 border border-sky-100 p-6 space-y-2 shadow-sm">
                     <p class="text-[11px] uppercase tracking-[0.35em] text-slate-500">Harga</p>
                     <p class="text-3xl md:text-4xl font-semibold text-pink-500">
-                        Rp {{ number_format($product->harga, 0, ',', '.') }}
+                        <span x-text="'Rp ' + new Intl.NumberFormat('id-ID').format(harga * qty)"></span>
+                    </p>
+                    @if(config('app.debug'))
+                        <p class="text-xs text-slate-400 mt-2">
+                            <span class="font-mono text-[12px]">stok: </span><span x-text="stok"></span>
+                            <span class="mx-2">·</span>
+                            <span class="font-mono text-[12px]">reserved?</span>
+                            {{-- We don't show reserved in data because we only receive `available` and `stok` from server.
+                                If available < stok, it indicates reserved amount. --}}
+                            <span class="mx-2">·</span>
+                            <small x-text="lastUpdated ? 'last: ' + lastUpdated : 'not yet'" class="text-xs"></small>
+                        </p>
+                    @endif
+                    <p class="text-xs md:text-sm text-slate-500">
+                        Satuan: <span x-text="'Rp ' + new Intl.NumberFormat('id-ID').format(harga)"></span> / porsi
                     </p>
                     <p class="text-xs md:text-sm text-slate-500">
-                        @if ($product->stok > 0)
-                            Stok tersedia: <span class="font-semibold text-slate-700">{{ $product->stok }} porsi</span>
-                        @else
+                        <template x-if="stok > 0">
+                            Stok tersedia: <span class="font-semibold text-slate-700" x-text="Math.max(stok - qty, 0)"></span> porsi
+                        </template>
+                        <template x-if="stok <= 0">
                             <span class="font-semibold text-rose-500">Saat ini stok habis</span>
-                        @endif
+                        </template>
                     </p>
                 </div>
 
@@ -130,8 +180,7 @@
                 </div>
 
                 {{-- Qty + tombol --}}
-                <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-5 shadow-sm space-y-5"
-                    x-data="{ qty: 1, stok: {{ $product->stok }} }">
+                <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-5 shadow-sm space-y-5">
 
                     {{-- Kontrol jumlah --}}
                     <div class="flex items-center justify-between gap-3">
@@ -142,13 +191,15 @@
                         <div class="flex items-center rounded-full border border-slate-200 bg-white shadow-sm">
                             <button type="button"
                                 class="px-4 py-1 text-slate-600 font-semibold text-sm hover:text-pink-500"
-                                @click="qty > 1 ? qty-- : qty">
+                                @click="qty > 1 ? qty-- : qty; refresh()" :disabled="qty <= 1 || stok <= 0"
+                                :class="{ 'opacity-50 cursor-not-allowed': qty <= 1 || stok <= 0 }">
                                 −
                             </button>
                             <span class="w-12 text-center font-semibold text-slate-800" x-text="qty"></span>
                             <button type="button"
                                 class="px-4 py-1 text-slate-600 font-semibold text-sm hover:text-pink-500"
-                                @click="qty < stok ? qty++ : qty">
+                                @click="qty < stok ? qty++ : qty; refresh()" :disabled="qty >= stok || stok <= 0"
+                                :class="{ 'opacity-50 cursor-not-allowed': qty >= stok || stok <= 0 }">
                                 +
                             </button>
                         </div>
@@ -160,19 +211,11 @@
                         <form method="POST" action="{{ route('customer.cart.add', $product->id) }}" class="flex-1">
                             @csrf
                             <input type="hidden" name="qty" :value="qty">
-                            <button type="submit" {{ $product->stok <= 0 ? 'disabled' : '' }}
-                                class="w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-150
-                                    @if ($product->stok <= 0) bg-slate-100 text-slate-400 cursor-not-allowed
-                                    @else
-                                        bg-pink-500 text-white shadow-md hover:bg-pink-600 hover:-translate-y-0.5 hover:shadow-lg @endif">
+                            <button type="submit" :disabled="stok <= 0 || qty > stok"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-150"
+                                :class="(stok <= 0 || qty > stok) ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-pink-500 text-white shadow-md hover:bg-pink-600 hover:-translate-y-0.5 hover:shadow-lg'">
                                 <i class="fa-solid fa-cart-plus text-xs"></i>
-                                <span>
-                                    @if ($product->stok <= 0)
-                                        Stok Habis
-                                    @else
-                                        Tambah ke Keranjang
-                                    @endif
-                                </span>
+                                    <span x-text="stok <= 0 ? 'Stok Habis' : 'Tambah ke Keranjang'"></span>
                             </button>
                         </form>
 
@@ -181,11 +224,9 @@
                             @csrf
                             <input type="hidden" name="qty" :value="qty">
                             <input type="hidden" name="redirect_checkout" value="1">
-                            <button type="submit" {{ $product->stok <= 0 ? 'disabled' : '' }}
-                                class="w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-150
-                                    @if ($product->stok <= 0) bg-slate-100 text-slate-400 cursor-not-allowed
-                                    @else
-                                        border border-pink-500 bg-white text-pink-500 hover:bg-pink-50 @endif">
+                            <button type="submit" :disabled="stok <= 0 || qty > stok"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-150"
+                                :class="(stok <= 0 || qty > stok) ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'border border-pink-500 bg-white text-pink-500 hover:bg-pink-50'">
                                 <i class="fa-solid fa-bolt text-xs"></i>
                                 <span>Beli Sekarang</span>
                             </button>
@@ -228,6 +269,7 @@
                     </span>
                 </div>
             </div>
+</div>
         </div>
     </section>
 
@@ -285,26 +327,26 @@
                         <div x-show="{{ $index }} < show"
                              class="rounded-3xl border border-latte-200 bg-white p-6 shadow-soft"
                              x-transition>
-                             
+
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="font-semibold text-cocoa-600">{{ $review->nama_customer }}</p>
                                     <p class="text-xs text-cocoa-400">{{ $review->created_at->format('d M Y') }}</p>
                                 </div>
-                
+
                                 <div class="flex items-center gap-1 text-yellow-400 text-sm">
                                     @for($i = 1; $i <= 5; $i++)
                                         <i class="fa-solid fa-star {{ $review->rating >= $i ? '' : 'text-slate-200' }}"></i>
                                     @endfor
                                 </div>
                             </div>
-                
+
                             <p class="mt-4 text-sm text-cocoa-500 leading-relaxed">
                                 {{ $review->komentar }}
                             </p>
                         </div>
                     @endforeach
-                
+
                     {{-- BUTTON LIHAT LEBIH BANYAK --}}
                     <button
                         x-show="show < {{ $reviews->count() }}"
@@ -312,9 +354,9 @@
                         class="mx-auto block mt-4 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-pink-500 hover:text-pink-500 transition">
                         Lihat lebih banyak
                     </button>
-                
+
                 </div>
-                
+
 
                 {{-- form ulasan --}}
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

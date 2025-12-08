@@ -16,30 +16,61 @@ class LaporanController extends Controller
     {
         $kasir = $request->user();
 
+        // Default: 7 hari terakhir
         $tanggalMulai   = $request->input('tanggal_mulai', now()->subDays(6)->toDateString());
         $tanggalSelesai = $request->input('tanggal_selesai', now()->toDateString());
         $metode         = $request->input('metode_pembayaran');
+        $sort           = $request->input('sort', 'tanggal_desc'); // <— TAMBAHAN
 
         $query = Transaction::where('kasir_id', $kasir->id)
             ->whereDate('created_at', '>=', $tanggalMulai)
-            ->whereDate('created_at', '<=', $tanggalSelesai);
+            ->whereDate('created_at', '<=', $tanggalSelesai)
+            ->where('order_status', '!=', 'dibatalkan');
 
         if ($metode) {
             $query->where('metode_pembayaran', $metode);
         }
 
-        $transaksi = (clone $query)
-            ->orderByDesc('created_at')
-            ->paginate(15)
-            ->withQueryString();
+        // ==== SUMMARY ====
+        $baseQuery = clone $query;
 
-        $totalTransaksi = (clone $query)->count();
-        $totalOmzet     = (clone $query)->sum('total');
+        $totalTransaksi = (clone $baseQuery)->count();
+        $totalOmzet     = (clone $baseQuery)->sum('total');
 
-        $chartRaw = Transaction::selectRaw('DATE(created_at) as tanggal, SUM(total) as total')
-            ->where('kasir_id', $kasir->id)
-            ->whereDate('created_at', '>=', $tanggalMulai)
-            ->whereDate('created_at', '<=', $tanggalSelesai)
+        // breakdown metode (buat card Cash vs QRIS)
+        $cashQuery = (clone $baseQuery)->where('metode_pembayaran', 'cash');
+        $qrisQuery = (clone $baseQuery)->where('metode_pembayaran', 'qris');
+
+        $summary = [
+            'total_transaksi' => $totalTransaksi,
+            'total_omzet'     => (int) $totalOmzet,
+            'count_cash'      => $cashQuery->count(),
+            'total_cash'      => (int) $cashQuery->sum('total'),
+            'count_qris'      => $qrisQuery->count(),
+            'total_qris'      => (int) $qrisQuery->sum('total'),
+        ];
+
+        // ==== SORTING TABEL ====
+        switch ($sort) {
+            case 'tanggal_asc':
+                $query->orderBy('created_at', 'asc');
+                break;
+            case 'total_desc':
+                $query->orderBy('total', 'desc');
+                break;
+            case 'total_asc':
+                $query->orderBy('total', 'asc');
+                break;
+            default: // 'tanggal_desc'
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+        $transaksi = $query->paginate(15)->withQueryString();
+
+        // ==== DATA CHART ====
+        $chartRaw = (clone $baseQuery)
+            ->selectRaw('DATE(created_at) as tanggal, SUM(total) as total')
             ->groupBy('tanggal')
             ->orderBy('tanggal')
             ->get()
@@ -54,24 +85,22 @@ class LaporanController extends Controller
             $start->addDay();
         }
 
-        $chartLabels = $period->map(fn ($date) => $date->translatedFormat('d M'));
+        $chartLabels = $period->map(fn($date) => $date->translatedFormat('d M'));
         $chartValues = $period->map(function ($date) use ($chartRaw) {
             return (int) ($chartRaw->get($date->toDateString())->total ?? 0);
         });
 
         return view('kasir.laporan.index', [
-            'transaksi'      => $transaksi,
-            'summary'        => [
-                'total_transaksi' => $totalTransaksi,
-                'total_omzet'     => $totalOmzet,
+            'transaksi'   => $transaksi,
+            'summary'     => $summary,
+            'filter'      => [
+                'tanggal_mulai'     => $tanggalMulai,
+                'tanggal_selesai'   => $tanggalSelesai,
+                'metode_pembayaran' => $metode,
+                'sort'              => $sort,          // <— PENTING
             ],
-            'filter'         => [
-                'tanggal_mulai'    => $tanggalMulai,
-                'tanggal_selesai'  => $tanggalSelesai,
-                'metode_pembayaran'=> $metode,
-            ],
-            'chartLabels'    => $chartLabels,
-            'chartValues'    => $chartValues,
+            'chartLabels' => $chartLabels,
+            'chartValues' => $chartValues,
         ]);
     }
 
@@ -88,7 +117,8 @@ class LaporanController extends Controller
 
         $query = Transaction::where('kasir_id', $kasir->id)
             ->whereDate('created_at', '>=', $tanggalMulai)
-            ->whereDate('created_at', '<=', $tanggalSelesai);
+            ->whereDate('created_at', '<=', $tanggalSelesai)
+            ->where('order_status', '!=', 'dibatalkan'); // Jangan tampilkan transaksi yang dibatalkan
 
         if ($metode) {
             $query->where('metode_pembayaran', $metode);
@@ -118,14 +148,14 @@ class LaporanController extends Controller
 
         $totalTransaksi = $transaksi->count();
         $totalOmzet     = $transaksi->sum('total');
-        
+
         // Hitung total kembalian untuk transaksi cash
         $totalKembalian = $transaksi->where('metode_pembayaran', 'cash')->sum('kembalian');
 
         $filter = [
             'tanggal_mulai'    => $tanggalMulai,
             'tanggal_selesai'  => $tanggalSelesai,
-            'metode_pembayaran'=> $metode,
+            'metode_pembayaran' => $metode,
         ];
 
         // Cek apakah request PDF
@@ -163,13 +193,13 @@ class LaporanController extends Controller
         $options = new \Dompdf\Options();
         $options->set('isRemoteEnabled', true);
         $options->set('isHtml5ParserEnabled', true);
-        
+
         $dompdf = new \Dompdf\Dompdf($options);
         $dompdf->loadHtml($html);
-        
+
         // Set paper size: A4
         $dompdf->setPaper('A4', 'portrait');
-        
+
         $dompdf->render();
 
         $filename = 'Laporan-Kasir-' . $kasir->nama . '-' . now()->format('YmdHis') . '.pdf';
@@ -177,4 +207,3 @@ class LaporanController extends Controller
         return $dompdf->stream($filename, ['Attachment' => false]);
     }
 }
-

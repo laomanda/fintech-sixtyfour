@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Kasir\CartController as KasirCartController;
@@ -36,6 +37,9 @@ Route::get('/produk', [LandingController::class, 'productList'])->name('produk.l
 
 // Detail produk
 Route::get('/produk/{id}', [LandingController::class, 'showProduct'])->name('produk.show');
+
+// Product availability (AJAX)
+Route::get('/produk/{id}/availability', [LandingController::class, 'availability'])->name('produk.availability');
 
 // Kirim ulasan produk (customer review)
 Route::post('/produk/{productId}/review', [ReviewController::class, 'store'])->name('produk.review.store');
@@ -67,6 +71,9 @@ Route::post('/checkout', [CustomerCheckoutController::class, 'processCheckout'])
 
 // Halaman sukses setelah checkout
 Route::get('/checkout/success/{id}', [CustomerCheckoutController::class, 'success'])->name('customer.checkout.success');
+
+// Halaman gagal setelah checkout (transaksi dibatalkan)
+Route::get('/checkout/failed/{id}', [CustomerCheckoutController::class, 'failed'])->name('customer.checkout.failed');
 
 // Checkout QRIS
 Route::get('/checkout/qris/{id}', [CustomerCheckoutController::class, 'showQris'])->name('customer.checkout.qris');
@@ -131,6 +138,11 @@ Route::prefix('admin')
         // Activity log
         Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])
             ->name('activity-logs.index');
+
+        // CRUD User
+        Route::resource('user', AdminUserController::class)
+            ->parameters(['user' => 'user'])
+            ->names('user');
     });
 
 
@@ -176,8 +188,14 @@ Route::prefix('kasir')
         // Payment kasir
         Route::get('/payment/waiting-cash', [KasirPaymentController::class, 'waitingCash'])
             ->name('payment.waiting-cash');
+        Route::get('/payment/waiting-cash/partial', [KasirPaymentController::class, 'waitingCashPartial'])
+            ->name('payment.waiting-cash.partial');
         Route::get('/payment/waiting-qris', [KasirPaymentController::class, 'waitingQris'])
             ->name('payment.waiting-qris');
+        Route::get('/payment/waiting-qris/partial', [KasirPaymentController::class, 'waitingQrisPartial'])
+            ->name('payment.waiting-qris.partial');
+        Route::get('/payment/failed-cash', [KasirPaymentController::class, 'failedCash'])
+            ->name('payment.failed-cash');
         Route::post('/payment/confirm-cash/{transaksi}', [KasirPaymentController::class, 'confirmCash'])
             ->name('payment.confirm-cash');
         Route::delete('/payment/cancel-cash/{transaksi}', [KasirPaymentController::class, 'cancelCash'])

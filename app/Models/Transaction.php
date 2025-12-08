@@ -19,7 +19,6 @@ class Transaction extends Model
         'status',
         'payment_status',
         'order_status',
-        'payment_status',
     ];
 
     protected $casts = [

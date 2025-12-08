@@ -5,8 +5,7 @@
 @section('content')
 
     {{-- HERO SECTION --}}
-    <section id="home"
-        class="relative overflow-hidden pt-24 pb-16 lg:pt-28 lg:pb-20 border-b border-slate-100"
+    <section id="home" class="relative overflow-hidden pt-24 pb-16 lg:pt-28 lg:pb-20 border-b border-slate-100"
         style="
         background-color: #f8fafc;
         background-attachment: fixed;
@@ -63,11 +62,19 @@
                     </span>
 
                     <div class="space-y-4">
-                        <p class="text-xs font-semibold tracking-[0.3em] uppercase text-pink-500">Kantin donaTea</p>
+                        <p class="text-xs font-semibold tracking-[0.3em] text-pink-500 uppercase">
+                            Kantin
+                            <span class="normal-case text-2xl md:text-3xl text-pink-500"
+                                style="font-family: 'Pacifico','Poppins',cursive;">
+                                donaTea
+                            </span>
+                        </p>
+
                         <h1
                             class="font-semibold text-[2.2rem] sm:text-[2.6rem] lg:text-[3rem] leading-tight text-slate-900">
                             Disajikan segar, khusus untuk sekolah.
                         </h1>
+
                         <p class="text-sm md:text-base text-slate-600 max-w-xl">
                             Pilih menu favorit dari kelas, bayar cashless, dan ambil saat status pesanan sudah siap.
                             Waktu istirahat jadi tenang, antrean lebih tertata.
@@ -78,12 +85,12 @@
                     <div class="flex flex-col sm:flex-row gap-3">
                         <a href="{{ route('produk.list') }}"
                             class="inline-flex items-center justify-center gap-2 rounded-full bg-pink-500 px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-pink-600 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-                            <i class="fa-solid fa-bowl-food text-sm"></i>
+                            <i class="fa-solid fa-cart-shopping text-sm"></i>
                             <span>Order Sekarang</span>
                         </a>
                         <a href="#langkah"
                             class="inline-flex items-center justify-center gap-2 rounded-full border bg-sky-400 text-white px-6 py-3 text-sm font-semibold hover:bg-sky-500 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
-                            <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+                            <i class="fa-solid fa-diagram-project text-sm"></i>
                             <span>Cara Kerja Kami</span>
                         </a>
 
@@ -148,7 +155,7 @@
                                             class="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 px-4 py-3 shadow-md text-slate-600">
                                             <p
                                                 class="text-[10px] font-semibold uppercase tracking-[0.22em] text-pink-500 mb-1">
-                                                {{ sprintf('Slide %02d', $index + 1) }}
+                                                {{ sprintf('Gallery %02d', $index + 1) }}
                                             </p>
                                             <p class="text-sm font-semibold text-slate-900">
                                                 {{ $slide['title'] }}
@@ -173,7 +180,11 @@
                                 </div>
                                 <p
                                     class="text-[11px] font-medium text-slate-400 uppercase tracking-[0.3em] hidden sm:block">
-                                    Kantin DonaTea
+                                    Kantin
+                                    <span class="normal-case text-lg tracking-normal ml-1"
+                                        style="font-family: 'Pacifico','Poppins',cursive;">
+                                        donaTea
+                                    </span>
                                 </p>
                             </div>
                         </div>
@@ -196,7 +207,11 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6 grid gap-10 lg:grid-cols-2 items-center">
             <div data-aos="fade-right">
                 <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500 mb-2">
-                    Tentang donaTea
+                    Tentang
+                    <span class="normal-case text-2xl md:text-3xl text-pink-500"
+                        style="font-family: 'Pacifico','Poppins',cursive;">
+                        donaTea
+                    </span>
                 </p>
                 <h2 class="text-2xl md:text-3xl font-semibold text-slate-900 mb-4">
                     Istirahat lebih tenang, antrean berkurang, gizi tetap terkontrol.
@@ -281,7 +296,10 @@
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="text-center max-w-2xl mx-auto mb-10" data-aos="fade-up">
                 <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
-                    Mengapa Memilih Kantin donaTea?
+                    Mengapa Memilih Kantin <span class="normal-case text-2xl md:text-3xl text-pink-500"
+                        style="font-family: 'Pacifico','Poppins',cursive;">
+                        DonaTea
+                    </span>?
                 </p>
                 <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-slate-900">
                     Nyaman, terkontrol, dan cocok untuk ritme sekolah modern.
@@ -306,7 +324,8 @@
 
                 <div data-aos="fade-up" data-aos-delay="100"
                     class="rounded-2xl bg-white border border-slate-100 p-6 shadow-md hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
-                    <div class="h-11 w-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-3">
+                    <div
+                        class="h-11 w-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-3">
                         <i class="fa-solid fa-list-check text-sm"></i>
                     </div>
                     <h3 class="font-semibold text-slate-900 mb-2 text-base">Menu Terencana</h3>
@@ -344,16 +363,17 @@
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
                 <div data-aos="fade-right">
                     <p class="text-xs font-semibold tracking-[0.20em] uppercase text-pink-500">
-                        Menu Favorit Siswa
+                        Menu Tersedia
                     </p>
                     <h2 class="mt-2 text-2xl md:text-3xl font-semibold text-slate-900">
-                        Pilihan yang paling sering dipesan.
+                        Berbagai pilihan menu yang siap kamu pesan.
                     </h2>
                     <p class="mt-2 text-sm text-slate-600 max-w-md">
-                        Beberapa menu yang hampir tidak pernah absen di jam istirahat. Cocok untuk lapar tapi tetap ingin
-                        sehat.
+                        Daftar menu yang saat ini tersedia di kantin. Pilih makanan dan minuman sesuai selera,
+                        tetap mengenyangkan dan lebih sehat untuk menemani waktu istirahatmu.
                     </p>
                 </div>
+
                 <div data-aos="fade-left">
                     <a href="{{ route('produk.list') }}"
                         class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-pink-500 transition-all duration-200">
@@ -381,7 +401,7 @@
                                     </span>
                                 @else
                                     <span
-                                        class="px-2.5 py-1 rounded-full bg-white text-slate-800 text-[10px] font-semibold uppercase shadow-sm">
+                                        class="px-2.5 py-1 rounded-full bg-green-600 text-white text-[10px] font-semibold uppercase shadow-sm">
                                         Tersedia
                                     </span>
                                 @endif
@@ -415,8 +435,8 @@
                                     <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-0.5">
                                         Menu Sehat
                                     </p>
-                                    <h3
-                                        class="text-sm font-semibold text-slate-900 line-clamp-1 group-hover:text-pink-500 transition-all duration-200">
+                                    <h3 class="text-base font-semibold text-slate-900 line-clamp-1 group-hover:text-pink-500 transition-all duration-200"
+                                        style="font-family: 'Poppins'; letter-spacing: 0.5px;">
                                         <a href="{{ route('produk.show', $product->id) }}">
                                             {{ $product->nama }}
                                         </a>
@@ -536,7 +556,7 @@
 
                     <div
                         class="mt-6 inline-flex items-center gap-3 rounded-full bg-white/95 px-4 py-2 shadow-soft border border-slate-100/70">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-pink-100 text-pink-500">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-sky-500">
                             <i class="fa-solid fa-comment-dots text-xs"></i>
                         </span>
                         <div class="leading-tight">
@@ -564,7 +584,7 @@
                                         {{-- avatar --}}
                                         <div class="flex-shrink-0 mt-1">
                                             <div
-                                                class="h-10 w-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-500">
+                                                class="h-10 w-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-500">
                                                 <i class="fa-solid fa-user text-sm"></i>
                                             </div>
                                         </div>
@@ -648,7 +668,8 @@
     </style>
 
     {{-- Gallery Section --}}
-    <section id="gallery" class="relative py-16 md:py-20 overflow-hidden" style="
+    <section id="gallery" class="relative py-16 md:py-20 overflow-hidden"
+        style="
     background-color: #f8fafc;
     background-attachment: fixed;
     background-image:
@@ -666,7 +687,10 @@
                     Suasana Kantin
                 </p>
                 <h2 class="mt-2 text-2xl md:text-3xl font-semibold text-slate-900">
-                    Galeri Kantin DonaTea
+                    Galeri Kantin <span class="normal-case text-2xl md:text-3xl text-pink-500"
+                        style="font-family: 'Pacifico','Poppins',cursive;">
+                        DonaTea
+                    </span>
                 </h2>
                 <p class="mt-3 text-sm md:text-base text-slate-600 max-w-xl mx-auto">
                     Beberapa momen ketika kantin berjalan, dari jam istirahat sampai sesi khusus event sekolah.
